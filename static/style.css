@@ -1,0 +1,93 @@
+/* Dunia: ruang batu diterangi obor. Satu aksen (api), warna lain hanya untuk benar/salah. */
+:root { color-scheme: dark; --bg:#191b22; --panel:#232631; --line:#3a3e4c; --edge:#767c90; --ink:#f2eee4; --soft:#aeb0bb;
+  --accent:#f0a542; --accent-ink:#201507; --good:#6fcf8e; --bad:#ff7d73; }
+body.admin { color-scheme: light; --bg:#f4f3ef; --panel:#fff; --line:#d6d3ca; --edge:#85827a; --ink:#22242b; --soft:#5b5e69;
+  --accent:#9a5300; --accent-ink:#fff; --good:#1d7a40; --bad:#b3261e; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui, sans-serif; }
+main { max-width:560px; margin:0 auto; padding:16px 16px calc(32px + env(safe-area-inset-bottom)); }
+.admin main { max-width:880px; }
+h1 { font-size:clamp(24px,6vw,32px); line-height:1.2; margin:8px 0 16px; }
+h2 { font-size:20px; margin:24px 0 8px; }
+[hidden] { display:none !important; }
+label { display:block; color:var(--soft); margin:12px 0 4px; }
+input, select, textarea, button, .file { font:inherit; color:inherit; min-height:44px; border-radius:8px; border:1px solid var(--edge); background:var(--panel); padding:8px 12px; }
+input:not([type=checkbox],[type=radio]), textarea { width:100%; }
+textarea { min-height:80px; resize:vertical; }
+button, .file { cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; margin:0; }
+button:active { transform:scale(.98); }
+button:disabled { opacity:.5; cursor:not-allowed; }
+button:not(:disabled):hover, .file:hover { border-color:var(--ink); }
+input[type=checkbox], input[type=radio], label:has(input[type=checkbox]) { cursor:pointer; }
+.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+button.primary { background:var(--accent); border-color:var(--accent); color:var(--accent-ink); font-weight:600; }
+button.danger { color:var(--bad); }
+:focus-visible, .file:focus-within { outline:2px solid var(--accent); outline-offset:2px; }
+.file input { position:absolute; opacity:0; width:1px; height:1px; min-height:0; }
+.wide { width:100%; margin-top:16px; }
+.row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.grow { flex:1; min-width:0; }
+.card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; margin:12px 0; }
+.error { color:var(--bad); min-height:24px; margin:8px 0; }
+.soft { color:var(--soft); }
+img { max-width:100%; height:auto; }
+.qimg { display:block; max-height:240px; margin:8px auto; border-radius:8px; }
+table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+th, td { text-align:left; padding:8px; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
+th { color:var(--soft); font-weight:500; }
+.scroll { overflow-x:auto; }
+tr.you { background:var(--line); }
+
+/* pemain */
+.dress { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.dress button { flex-direction:column; align-items:flex-start; gap:0; min-width:0; text-align:left; }
+.dress button span:first-child { color:var(--soft); font-size:14px; }
+.preview { position:sticky; top:0; z-index:1; background:var(--bg); padding:8px 0; }
+.preview svg { display:block; height:min(240px,34dvh); width:100%; }
+#dress button { scroll-margin-top:calc(min(240px,34dvh) + 24px); }
+.hud { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; font-variant-numeric:tabular-nums; }
+.hearts { color:var(--bad); font-size:24px; line-height:1; letter-spacing:4px; }
+.stage { display:flex; justify-content:space-between; align-items:flex-end; height:150px; margin:8px 0;
+  border-bottom:8px solid var(--line); padding:0 8px; }
+.stage > div { width:45%; max-width:120px; }
+.stage svg { width:100%; height:140px; }
+.stage #hero svg { height:148px; }
+/* lawan bos: pemain mengecil, bos membesar */
+.stage > #foe.boss { width:68%; max-width:240px; }
+.stage:has(> #foe.boss) { height:190px; }
+.stage:has(> #foe.boss) #hero { width:28%; }
+.stage:has(> #foe.boss) #hero svg { height:90px; }
+.stage #foe.boss svg { height:182px; }
+.bar { height:8px; background:var(--line); border-radius:4px; overflow:hidden; }
+.bar i { display:block; height:100%; background:var(--accent); transform-origin:left; }
+.qtext { font-size:18px; white-space:pre-wrap; overflow-wrap:anywhere; }
+.options { display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr)); }
+.options button { justify-content:flex-start; text-align:left; min-height:56px; overflow-wrap:anywhere; }
+.options img { max-height:120px; }
+.options button.good { border-color:var(--good); border-width:3px; }
+.options button.bad { border-color:var(--bad); border-width:3px; }
+.verdict { min-height:28px; font-weight:600; text-align:center; margin:8px 0; }
+.attack #hero { animation:lunge .5s ease-out; }
+.attack #foe { animation:hit .4s ease-out .2s; }
+.hurt #foe { animation:lunge-back .5s ease-out; }
+.hurt #hero { animation:hit .4s ease-out .2s; }
+@keyframes lunge { 50% { transform:translateX(90px); } }
+@keyframes lunge-back { 50% { transform:translateX(-90px); } }
+@keyframes hit { 25% { transform:translateX(-8px); opacity:.4; } 60% { transform:translateX(8px); } }
+@media (prefers-reduced-motion:reduce) { * { animation:none !important; } }
+
+/* peta */
+progress { width:100%; height:8px; accent-color:var(--accent); }
+.grid { display:grid; grid-template-columns:repeat(7,1fr); max-width:420px; margin:12px auto; gap:2px; }
+.grid button { aspect-ratio:1; min-height:0; min-width:0; padding:0; border:0; border-radius:4px; background:var(--panel); }
+.grid button.wall { background:var(--edge); box-shadow:inset 0 -6px #4a4f60; opacity:1; }
+.grid svg { width:100%; height:100%; }
+.foehp { text-align:right; }
+.foehp progress { width:120px; margin-left:8px; accent-color:var(--bad); }
+
+/* admin */
+.qr { width:220px; max-width:100%; }
+.bigcode { font-size:clamp(28px,12vw,48px); font-weight:600; letter-spacing:4px; font-variant-numeric:tabular-nums; }
+.opt { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0; }
+.opt input[type=radio] { width:24px; height:24px; }
+.thumb { max-height:80px; }

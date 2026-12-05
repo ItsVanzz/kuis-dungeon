@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="id">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin Kuis Dungeon</title><link rel="stylesheet" href="/style.css"></head>
+<body class="admin">
+<main>
+  <section id="login">
+    <h1>Admin Kuis Dungeon</h1>
+    <form id="loginform"><label for="pass">Password</label><input id="pass" type="password" required autocomplete="current-password">
+    <button class="primary wide">Masuk</button></form>
+  </section>
+  <section id="home" hidden>
+    <h1>Paket soal</h1>
+    <button class="primary" id="newpack">Buat paket baru</button>
+    <label class="row"><input type="checkbox" id="shuffle" checked> Acak urutan soal dan jawaban saat room dibuat</label>
+    <div id="packs"></div>
+    <h2>Room</h2>
+    <div id="rooms"></div>
+  </section>
+  <section id="editor" hidden>
+    <button id="back">Kembali</button>
+    <label for="packname">Nama paket</label><input id="packname" maxlength="80">
+    <div class="card">
+      <p>Ambil soal dari file. Periksa hasilnya sebelum disimpan.</p>
+      <div class="row">
+        <label class="file">Impor DOCX<input type="file" id="docx" accept=".docx"></label>
+        <label class="file">Baca foto atau scan<input type="file" id="ocr" accept="image/*"></label>
+      </div>
+      <p class="soft">Format: "1. Pertanyaan", lalu "A." sampai "D.", lalu "Jawaban: B".</p>
+      <div id="ocrbox" hidden>
+        <label for="ocrtext">Teks hasil baca (perbaiki bila salah, lalu proses ulang)</label>
+        <textarea id="ocrtext" rows="8"></textarea>
+        <button id="reparse">Jadikan soal</button>
+      </div>
+    </div>
+    <div id="questions"></div>
+    <div class="row"><button id="addq">Tambah soal</button><button class="primary" id="save">Simpan paket</button></div>
+  </section>
+  <section id="live" hidden>
+    <button id="liveback">Kembali</button>
+    <h1 id="roomname"></h1>
+    <div class="card row"><div class="qr" id="qr" role="img" aria-label="Kode QR untuk bergabung ke room"></div><div class="grow"><div class="soft">Kode room</div>
+      <div class="bigcode" id="roomcode"></div><div id="roomurl" class="soft" style="overflow-wrap:anywhere"></div></div></div>
+    <div class="row"><button id="csv">Unduh nilai (CSV)</button><button class="danger" id="close">Tutup room</button></div>
+    <h2>Pemain</h2>
+    <div class="scroll"><table><thead><tr><th>Nama</th><th>Soal</th><th>Jawaban terakhir</th><th>Nyawa</th><th>Nilai</th><th>Skor</th></tr></thead><tbody id="players"></tbody></table></div>
+    <h2>Semua jawaban</h2><div id="detail"></div>
+  </section>
+  <p class="error" id="error" role="alert"></p>
+</main>
+<script src="/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+# Catatan Diskusi
+
+## Cara melanjutkan di akun lain
+Unggah file ini, lalu tulis: "Lanjutkan diskusi dari point.md".
+
+## Spesifikasi laptop
+- Axioo Hype 10, Intel Celeron N4020
+- RAM 8 GB DDR4, SSD 256 GB
+- CachyOS Hyprland, shell fish
+
+## Preferensi
+- Setiap point diskusi dicatat di point.md, terutama sesaat sebelum limit token.
+- Mode jawaban: /ultracave (ringkas), berlaku sampai "stop caveman" atau "normal mode".
+
+## Point 1 (5 Desember 2026): ide game kuis
+Permintaan: game sambil menjawab soal seperti Kahoot. Jawaban salah mengurangi nyawa. Minta contoh dulu, **jangan dibuat dulu**.
+
+Contoh konsep yang diberikan:
+- A. Kuis Dungeon: tiap monster satu soal. Benar, monster kena serang. Salah, nyawa berkurang.
+- B. Lari Rintangan: karakter berlari, pilih jawaban sebelum menabrak rintangan.
+- C. Tower Panjat: benar naik satu lantai, salah kehilangan nyawa, lava terus naik.
+
+Aturan dasar: 3 nyawa, timer 15 detik (waktu habis dihitung salah), 4 pilihan jawaban, skor bonus untuk jawaban cepat, nyawa 0 berarti game over.
+
+Saran teknis: game web HTML, CSS, JavaScript (ringan untuk Celeron N4020), soal disimpan di file JSON, mulai dari single player.
+
+## Point 2 (5 Desember 2026): konsep dipilih
+Pengguna memilih konsep A, Kuis Dungeon. Game belum dibuat.
+
+## Point 3 (5 Desember 2026): mode permainan
+- Tiap pemain bermain sendiri-sendiri di perangkatnya.
+- Jawaban dan nilai tiap pemain muncul di laptop admin, seperti server Kahoot.
+
+Usulan (belum disetujui): laptop admin menjadi server (Python bawaan), pemain membuka lewat browser di WiFi yang sama, admin punya halaman dashboard berisi nama, jawaban, nyawa, dan nilai.
+
+## Point 4 (5 Desember 2026): cara bergabung
+- Pengguna tidak mau bergantung pada WiFi.
+- Pemain masuk ke server admin dengan scan QR atau memasukkan kode, seperti Kahoot.
+- Tafsiran (perlu konfirmasi): pemain boleh memakai internet masing-masing, misalnya data seluler.
+
+Opsi:
+1. Laptop admin sebagai server ditambah tunnel (contoh Cloudflare Tunnel). Alamat sementara berubah tiap dijalankan, cocok dengan QR.
+2. Server di hosting online. Alamat tetap, pemain cukup ketik alamat lalu kode. Disarankan jika ingin persis seperti Kahoot.
+
+## Point 5 (5 Desember 2026): hosting dipilih
+Pengguna memilih opsi 2, server di hosting online. Layanan hosting belum dipilih. Game belum dibuat.
+
+## Point 6 (5 Desember 2026): soal diisi admin
+Admin atau pemilik server bisa memasukkan soal sendiri, jadi tema bebas.
+
+Usulan isian: pertanyaan, 4 pilihan, jawaban benar, waktu (default 15 detik). Bisa tambah, ubah, hapus. Halaman admin dilindungi password.
+
+## Point 7 (5 Desember 2026): soal banyak seperti ulangan
+Jumlah soal bisa banyak.
+
+Usulan (belum disetujui):
+- Soal dikelompokkan per paket ulangan.
+- Impor sekaligus dari Excel/CSV.
+- Jumlah nyawa diatur admin, termasuk opsi: nyawa habis tetap boleh lanjut, supaya semua soal terjawab.
+- Soal dan pilihan jawaban bisa diacak.
+- Rekap nilai (skala 100) bisa diunduh.
+
+## Point 8 (5 Desember 2026): gambar dan DOCX
+- Soal bisa memakai gambar (JPG, PNG, dan format lain).
+- Soal bisa dimasukkan dari file DOCX.
+
+Usulan: dukung JPG, PNG, WEBP, GIF; gambar besar dikecilkan otomatis; impor DOCX memakai template (nomor soal, pilihan A sampai D, baris "Jawaban: B"), lalu admin memeriksa hasilnya sebelum disimpan.
+
+## Point 9 (5 Desember 2026): foto soal kertas
+Admin memfoto soal di kertas, lalu teksnya terbaca otomatis menjadi soal.
+
+Opsi pembaca:
+1. OCR gratis (Tesseract, mendukung bahasa Indonesia): cocok untuk cetakan jelas.
+2. API AI pembaca gambar: lebih akurat untuk foto miring atau rumit, perlu API key dan bisa berbayar.
+
+Hasil bacaan wajib diperiksa admin. Kunci jawaban diisi admin jika tidak tertulis di kertas.
+
+## Point 10 (5 Desember 2026): hasil scan
+Soal hasil scan (JPG, PNG, dan format gambar lain) juga bisa diunggah dan dibaca, sama seperti foto. Usulan tambahan (belum disetujui): dukung PDF.
+
+## Point 11 (5 Desember 2026): nyawa habis
+Pemain tidak bisa main lagi dan hanya bisa melihat papan skor.
+
+## Point 12 (5 Desember 2026): gaya anime dan hias karakter
+Tampilan bergaya anime dan karakter bisa dihias.
+
+Usulan: karakter chibi 2D orisinal berlapis; pilihan rambut, warna rambut, mata, baju, aksesori, senjata; monster juga orisinal. Tidak memakai karakter anime yang sudah ada.
+
+## Point 13 (5 Desember 2026): game dibuat
+Pengguna menulis "buat". Hasil: kuis-dungeon.zip (server Python tanpa pustaka tambahan, halaman pemain dan admin, Dockerfile, README).
+
+Sudah ada: kode room dan QR, 3 nyawa, game over lalu papan skor, karakter chibi bisa dihias (semua terbuka), paket soal, gambar, impor DOCX, OCR foto/scan (Tesseract), acak soal, pantau jawaban, unduh nilai CSV.
+
+Belum ada: PDF, HEIC, impor Excel.
+
+Sudah diuji: test.py lulus, alur admin dan pemain di browser. Belum diuji: Docker, hosting, HP asli, foto soal asli.
+
+## Point 14 (5 Desember 2026): ingin seperti RPG
+Pengguna ingin gamenya seperti RPG. Belum dikerjakan.
+
+Usulan:
+- A. Peta jelajah: karakter berjalan di dungeon, bertemu monster, soal muncul saat bertarung.
+- B. Pertarungan RPG tanpa peta: HP bar, level, EXP, jurus, boss.
+
+Aturan tetap: 3 nyawa, jawaban dan nilai terpantau admin.
+
+## Point 15 (5 Desember 2026): mode RPG dibuat
+Pengguna memilih A (peta jelajah). Sudah dibuat: peta 7x7, 3 monster per lantai, Raja dungeon di soal terakhir, level dan EXP (hanya tampilan), HP monster. Server dan halaman admin tidak berubah. Diuji di browser ukuran HP: selesai, game over, muat ulang halaman. Belum diuji di HP asli.
+
+## Point 16 (5 Desember 2026): cara menjalankan tes
+Pasang: `sudo pacman -S python-pillow python-docx`. Di folder kuis-dungeon: `python test.py`. Hasil benar: `SEMUA LULUS`.
+
+## Point 17 (5 Desember 2026): jalankan di HDD eksternal
+Pengguna ingin semua file dan config di HDD eksternal. Dibuat jalankan.sh (data, tmp, HOME di folder game) dan pasang-ocr.sh (Tesseract dibuka ke folder opt, butuh ext4/btrfs). pasang-ocr.sh belum diuji di Arch.
+
+## Point 18 (5 Desember 2026): penjelasan bahasa dan alur
+Bahasa: Python (server, pustaka bawaan), JavaScript, HTML, CSS, SVG (karakter), Bash (skrip peluncur). Data: file JSON. OCR: Tesseract.
+Alur: admin isi soal, buat room, pemain scan QR atau isi kode, hias karakter, jalan di peta, jawab soal, nilai dihitung server, admin pantau dan unduh CSV.
+
+## Point 19 (5 Desember 2026): penjelasan versi sederhana
+Pengguna minta bahasa dan alur dijelaskan dengan bahasa sehari-hari. Intinya: HTML kerangka, CSS tampilan, JavaScript gerak, Python wasit dan pencatat nilai.
+
+## Point 20 (5 Desember 2026): kenapa tesnya bukan JavaScript
+test.py memakai Python karena yang diuji server Python. JavaScript jalan di browser, dicek dengan membuka game.
+
+## Point 21 (5 Desember 2026): dulu pakai npm run
+Pengguna dulu menjalankan proyek dengan npm run (Node.js). Opsi: (1) tetap Python, tambah package.json agar npm start dan npm test bisa dipakai; (2) tulis ulang server ke Node.js. Menunggu pilihan.
+
+## Point 22 (5 Desember 2026): tetap Python
+Pengguna menjawab "sudah py": diartikan tetap memakai Python, tanpa npm.
+
+## Point 23 (5 Desember 2026): fungsi Python
+Python untuk server: menyimpan soal dan nilai, menilai jawaban, mengurus room, password admin, QR, impor DOCX dan foto.
+
+## Point 24 (5 Desember 2026): karakter anime unisex
+Dibuat ulang sesuai contoh gaya dari pengguna (desain orisinal, bukan salinan): proporsi anime, unisex, mata cokelat gelap, 13 pilihan (kulit, rambut, mata, baju, celana, warna, alas kaki, topi/helm/tudung, kacamata/topeng/masker, tas, senjata). Gambar vektor, tidak sedetail ilustrasi contoh.
+
+## Point 25 (5 Desember 2026): desain bos
+Pengguna meminta bos seperti karakter dari Naruto. Tidak dibuat karena karakter berhak cipta. Ditawarkan bos orisinal: naga kristal es, ksatria raksasa, atau pohon purba. Menunggu pilihan.
+
+## Point 26 (5 Desember 2026): bos Naga api
+Pengguna memilih naga api. Dibuat bos orisinal: bersayap, bertanduk, sisik jingga, menyembur api. Menggantikan Raja dungeon di soal terakhir.
+
+## Point 27 (5 Desember 2026): ukuran saat lawan bos
+Saat melawan Naga api, karakter pemain dikecilkan dan naga dibesarkan.
+
+## Point 28 (5 Desember 2026): bos butuh 3 jawaban benar
+3 soal terakhir paket menjadi pertarungan Naga api (HP 3). Naga kalah hanya bila ketiganya benar. Jika ada yang salah, nyawa berkurang dan di akhir tertulis "Naga api masih berdiri". Tidak ada soal tambahan, nilai tidak berubah. Paket di bawah 3 soal: semua soal melawan bos.
+
+## Point 29 (5 Desember 2026): monster biasa jadi goblin
+Pengguna memberi gambar contoh goblin. Dibuat goblin orisinal (tidak menyalin gambar), tiga variasi: pentung, ketapel, tameng. Menggantikan slime, kelelawar, golem.
+
+## Belum diputuskan
+- Layanan hosting

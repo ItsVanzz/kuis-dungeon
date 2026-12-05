@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="id">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kuis Dungeon</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<main>
+  <section id="join">
+    <h1>Kuis Dungeon</h1>
+    <form id="form">
+      <label for="code">Kode room</label><input id="code" inputmode="numeric" maxlength="6" required autocomplete="off">
+      <label for="name">Namamu</label><input id="name" maxlength="20" required autocomplete="nickname">
+      <h2>Hias karakter</h2>
+      <div class="preview" id="preview"></div>
+      <div class="dress" id="dress"></div>
+      <button class="primary wide">Masuk dungeon</button>
+    </form>
+  </section>
+  <section id="map" hidden>
+    <h1 class="sr-only">Peta dungeon</h1>
+    <div class="hud"><span class="hearts" id="maphearts" role="img"></span><span id="floor"></span><span id="level"></span></div>
+    <progress id="exp" max="3" aria-label="EXP menuju level berikutnya"></progress>
+    <div class="grid" id="grid"></div>
+    <p class="verdict" id="maptext" role="status"></p>
+    <button class="primary wide" id="hunt">Datangi monster</button>
+    <p class="soft">Ketuk lantai untuk berjalan, atau pakai tombol panah. Waktu soal baru berjalan saat bertarung.</p>
+  </section>
+  <section id="game" hidden>
+    <h1 class="sr-only">Pertarungan</h1>
+    <div class="hud"><span class="hearts" id="hearts" role="img"></span><span id="progress"></span><span id="score"></span></div>
+    <div class="stage" id="stage"><div id="hero"></div><div id="foe"></div></div>
+    <div class="foehp"><span id="foename"></span><progress id="foehp" max="1" value="1" aria-label="HP monster"></progress></div>
+    <div class="bar" aria-hidden="true"><i id="timebar"></i></div>
+    <div class="soft" id="time"></div>
+    <img class="qimg" id="qimg" alt="Gambar soal" hidden>
+    <p class="qtext" id="qtext"></p>
+    <div class="options" id="options"></div>
+    <p class="verdict" id="verdict" role="status"></p>
+  </section>
+  <section id="end" hidden>
+    <h1 id="endtitle" tabindex="-1"></h1>
+    <p id="endinfo"></p>
+    <h2>Papan skor</h2>
+    <table><thead><tr><th>No</th><th>Nama</th><th>Nilai</th><th>Skor</th></tr></thead><tbody id="board"></tbody></table>
+    <button class="wide" id="leave">Gabung room lain</button>
+  </section>
+  <p class="error" id="error" role="alert"></p>
+</main>
+<script src="/art.js"></script>
+<script src="/play.js"></script>
+</body>
+</html>
