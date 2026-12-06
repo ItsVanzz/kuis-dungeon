@@ -143,10 +143,7 @@ $('reparse').onclick = async () => {
 function openRoom(c) {
   code = c;
   show('live');
-  $('detail').replaceChildren();
-  $('players').replaceChildren();
   refresh();
-  timer = setInterval(refresh, 2000);
 }
 async function refresh() {
   const r = await api('room', { code, origin: location.origin });
@@ -155,16 +152,6 @@ async function refresh() {
   $('roomurl').textContent = r.url;
   $('qr').innerHTML = r.qr; // SVG dibuat server, hanya kotak-kotak
   $('close').disabled = r.closed;
-  const cell = t => el('td', { textContent: t });
-  $('players').replaceChildren(...r.rows.map(p => {
-    const last = p.log.at(-1);
-    return el('tr', {}, cell(p.name), cell(`${p.answered}/${p.total}`),
-      cell(last ? `${last.choice} (${last.ok ? 'benar' : 'salah'})` : ''),
-      cell(p.lives <= 0 ? '0, gugur' : p.lives), cell(p.grade), cell(p.score));
-  }));
-  if (!r.rows.length) $('players').replaceChildren(el('tr', {}, el('td', { colSpan: 6, textContent: 'Menunggu pemain memindai QR atau memasukkan kode.' })));
-  $('detail').replaceChildren(...r.rows.map(p => el('p', {}, el('strong', { textContent: p.name + ': ' }),
-    [...p.log].sort((a, b) => a.number - b.number).map(a => `${a.number}=${a.choice} ${a.ok ? 'benar' : 'salah'}`).join(', '))));
 }
 
 $('loginform').onsubmit = async e => { e.preventDefault(); password = $('pass').value; await home(); };
@@ -177,7 +164,10 @@ $('save').onclick = async () => {
   home();
 };
 $('liveback').onclick = home;
-$('dash').onclick = () => window.open('/dashboard?k=' + encodeURIComponent(code), '_blank');
+$('dash').onclick = () => {
+  try { sessionStorage.setItem('pw', password); } catch {}  // dashboard memakai ini untuk detail jawaban dan tombol Kembali
+  location.href = '/dashboard?k=' + encodeURIComponent(code);
+};
 $('close').onclick = async () => { if (confirm('Tutup room? Pemain tidak bisa menjawab lagi.')) { await api('close', { code }); refresh(); } };
 $('csv').onclick = async () => {
   const { csv } = await api('csv', { code });
@@ -186,3 +176,12 @@ $('csv').onclick = async () => {
   URL.revokeObjectURL(a.href);
 };
 addEventListener('beforeunload', e => { if (dirty && !$('editor').hidden) e.preventDefault(); });
+
+// Kembali dari dashboard: masuk lagi otomatis dan buka tampilan QR room tadi.
+try {
+  const saved = sessionStorage.getItem('pw'), room = location.hash.match(/^#room=(\d+)$/);
+  if (saved && room) {
+    password = saved;
+    api('state').then(() => openRoom(room[1])).catch(() => { password = ''; });
+  }
+} catch {}

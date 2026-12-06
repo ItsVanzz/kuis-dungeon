@@ -184,3 +184,13 @@ Alur pemain: masuk room (kode dan nama) dulu, baru masuk ruang kostum, lalu teka
 - Siapa pun yang tahu kode room bisa membuka dashboard-nya (hanya nama, karakter, skor).
 
 - Revisi dashboard: tampilan daftar memanjang (satu baris per pemain): peringkat, karakter di samping kiri, nama+status, nyawa, bilah progres, skor, nilai. Di HP baris dipadatkan.
+
+## Point 37 — Detail jawaban dipindah ke dashboard
+- Halaman admin: tabel "Pemain" dan "Semua jawaban" dihapus. Sisa: QR, kode, tombol Lihat dashboard, CSV, Tutup room.
+- Dashboard: klik baris pemain (karakter/nama/peringkat) membuka rincian: "Benar X, salah Y, belum dijawab Z" dan kotak per nomor soal 1..N (Benar/Salah + huruf pilihan, hijau/merah dengan teks). Tetap terbuka saat data diperbarui.
+- Rincian hanya untuk admin: tombol "Lihat dashboard" menitipkan password lewat sessionStorage ke tab baru; kalau dashboard dibuka langsung, ada tombol "Masuk admin untuk melihat detail jawaban". Tanpa itu dashboard hanya menampilkan peringkat.
+- Nomor soal = nomor di paket soal (bukan urutan acak yang dilihat siswa).
+
+## Point 38 — Dashboard di tab yang sama + tombol Kembali
+- "Lihat dashboard" tidak lagi membuka tab baru: pindah ke /dashboard di tab yang sama. Tombol "Kembali" (hanya tampil untuk admin) kembali ke /admin#room=KODE, yang otomatis masuk lagi (password dari sessionStorage tab) dan membuka tampilan QR room itu.
+- Dashboard yang dibuka tanpa lewat admin tidak punya tombol Kembali.
