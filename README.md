@@ -80,3 +80,4 @@ Atur variabel ADMIN_PASSWORD (panjang, jangan mudah ditebak) dan PORT bila dimin
 
 ## Tema
 Pilih Terang/Gelap/Senja lewat dropdown "Tema" di pojok atas (pemain dan admin).
+

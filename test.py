@@ -28,10 +28,13 @@ def adm(action, body=None, **kw):
 
 
 call("/api/admin/state", password="salah", expect=401)
+
 q = {"text": "1+1?", "options": ["1", "2", "", ""], "answer": 1, "seconds": 15}
 adm("save", {"name": "x", "questions": [dict(q, answer=None)]}, expect=400)
 pid = adm("save", {"name": "MTK", "questions": [q] * 5})["id"]
 code = adm("open", {"id": pid})["code"]
+assert call("/api/cek", {"code": code})["name"] == "MTK"
+call("/api/cek", {"code": "000000"}, expect=404)
 tok = call("/api/join", {"code": code, "name": "=Andi", "avatar": {"hair": 2, "pantsColor": 4, "x": "<"}})["token"]
 assert server.DB["rooms"][code]["players"][tok]["avatar"] == {"hair": 2, "pantsColor": 4}
 call("/api/join", {"code": code, "name": "=andi"}, expect=400)
@@ -55,6 +58,8 @@ assert r["me"]["bossSize"] == 3 and r["me"]["bossHits"] == 0  # soal 1 dari 5 bu
 fake = {"questions": [0] * 5, "closed": False}
 hit = {"name": "", "avatar": {}, "lives": 3, "score": 0, "answers": [{"ok": True}] * 4}
 assert server.public_player(fake, hit)["bossHits"] == 2
+dash = call("/api/dashboard", {"code": code})
+assert dash["rows"][0]["name"] == "Sari" and "\"answer\"" not in json.dumps(dash) and "\"token\"" not in json.dumps(dash)
 assert call("/api/board", {"token": tok2})["rows"][0]["name"] == "Sari"
 room = adm("room", {"code": code, "origin": "https://contoh.test"})
 assert room["qr"].startswith("<svg") and len(room["rows"]) == 2

@@ -203,6 +203,23 @@ def board(body):
     return {"rows": sorted(rows, key=lambda r: -r["score"])}
 
 
+def cek_room(body):
+    room = DB["rooms"].get(str(body.get("code", "")).strip())
+    if not room or room["closed"]:
+        raise Bad("Kode tidak ditemukan atau room sudah ditutup", 404)
+    return {"name": room["name"]}
+
+
+def dashboard(body):
+    # hanya nama, karakter, nyawa, nilai: tidak ada kunci jawaban, jadi aman ditayangkan ke layar kelas
+    room = DB["rooms"].get(str(body.get("code", "")).strip())
+    if not room:
+        raise Bad("Kode tidak ditemukan", 404)
+    rows = [public_player(room, p) for p in room["players"].values()]
+    return {"name": room["name"], "closed": room["closed"], "total": len(room["questions"]),
+            "rows": sorted(rows, key=lambda r: -r["score"])}
+
+
 def admin(action, body):
     packs, rooms = DB["packs"], DB["rooms"]
     if action == "state":
@@ -308,6 +325,8 @@ class Handler(BaseHTTPRequestHandler):
         path = urlparse(self.path).path
         if path == "/":
             file = ROOT / "static/index.html"
+        elif path == "/dashboard":
+            file = ROOT / "static/dashboard.html"
         elif path == "/admin":
             file = ROOT / "static/admin.html"
         elif path.startswith("/asset/"):
@@ -345,7 +364,7 @@ class Handler(BaseHTTPRequestHandler):
                     with LOCK:
                         result = admin(action, body)
             else:
-                fn = {"/api/join": join, "/api/avatar": set_avatar, "/api/next": next_question, "/api/answer": answer, "/api/board": board}.get(path)
+                fn = {"/api/join": join, "/api/avatar": set_avatar, "/api/next": next_question, "/api/answer": answer, "/api/board": board, "/api/cek": cek_room, "/api/dashboard": dashboard}.get(path)
                 if not fn:
                     raise Bad("Tidak ditemukan", 404)
                 with LOCK:

@@ -7,10 +7,15 @@
 <main>
   <section id="join">
     <h1>Kuis Dungeon</h1>
-    <form id="form">
+    <form id="codeform">
       <label for="code">Kode room</label><input id="code" inputmode="numeric" maxlength="6" required autocomplete="off">
+      <button class="primary wide">Lanjut</button>
+    </form>
+    <form id="form" hidden>
+      <p class="soft" id="roomlabel"></p>
       <label for="name">Namamu</label><input id="name" maxlength="20" required autocomplete="nickname">
       <button class="primary wide">Masuk room</button>
+      <button class="wide" id="changecode" type="button">Ganti kode room</button>
     </form>
   </section>
   <section id="lobby" hidden>

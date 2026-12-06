@@ -177,6 +177,7 @@ $('save').onclick = async () => {
   home();
 };
 $('liveback').onclick = home;
+$('dash').onclick = () => window.open('/dashboard?k=' + encodeURIComponent(code), '_blank');
 $('close').onclick = async () => { if (confirm('Tutup room? Pemain tidak bisa menjawab lagi.')) { await api('close', { code }); refresh(); } };
 $('csv').onclick = async () => {
   const { csv } = await api('csv', { code });

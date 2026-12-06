@@ -171,3 +171,16 @@ Alur pemain: masuk room (kode dan nama) dulu, baru masuk ruang kostum, lalu teka
 - File: static/theme.js (baru), static/style.css (token per [data-theme]), index.html & admin.html (bilah atas + font).
 - Ruang kostum layar lebar: pratinjau kiri, pilihan kanan (2 kolom).
 - Belum: ikon Material Symbols (tidak dipakai), uji di HP asli.
+
+## Point 35 — Akun dan login Google (dikembalikan ke versi sebelumnya)
+- Versi dengan akun (email, Google, lupa password) disimpan di kuis-dungeon-akun-google.zip. Folder game dikembalikan: masuk pakai nama + kode room, admin pakai ADMIN_PASSWORD.
+- Mau pakai lagi: ekstrak zip itu.
+
+## Point 36 — Dashboard peringkat terpisah + alur masuk dua langkah
+- Halaman baru /dashboard?k=KODE (static/dashboard.html, dashboard.js): kartu peringkat tiap pemain dengan karakter yang dipakai, nyawa, skor, nilai, progres soal, status (Bermain/Gugur/Selesai). Diperbarui tiap 3 detik, ikut tema. Data dari /api/dashboard (tanpa kunci jawaban dan tanpa token).
+- Admin: tombol "Lihat dashboard" di bawah QR dan kode room, membuka dashboard di tab baru (cocok untuk proyektor).
+- Masuk pemain: langkah 1 kode room (dicek ke /api/cek), langkah 2 nama. Dari scan QR (?k=) kode dilewati, langsung minta nama. Tombol "Ganti kode room" tersedia.
+- Catatan: karakter baru tampil sesuai pilihan setelah pemain menekan "Mulai main" di ruang kostum. Sebelumnya tampil karakter bawaan.
+- Siapa pun yang tahu kode room bisa membuka dashboard-nya (hanya nama, karakter, skor).
+
+- Revisi dashboard: tampilan daftar memanjang (satu baris per pemain): peringkat, karakter di samping kiri, nama+status, nyawa, bilah progres, skor, nilai. Di HP baris dipadatkan.

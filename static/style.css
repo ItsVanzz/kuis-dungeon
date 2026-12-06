@@ -136,3 +136,29 @@ th { font-size:13px; text-transform:uppercase; letter-spacing:.04em; background:
   #lobby .preview { grid-column:1; grid-row:3; top:16px; background:var(--bg); border-radius:12px; }
   #lobby .dress { grid-column:2; grid-row:3; }
 }
+
+/* dashboard peringkat: daftar memanjang, karakter di samping */
+body.dash main { max-width:1100px; }
+.rank { list-style:none; margin:16px 0; padding:0; display:grid; gap:8px; }
+.pcard { display:grid; grid-template-columns:40px 64px minmax(0,1.4fr) 70px minmax(80px,1fr) 80px 80px; align-items:center; gap:12px;
+  background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:6px 16px; }
+.pcard .no { font:700 22px 'Red Hat Display', system-ui, sans-serif; color:var(--soft); text-align:center; }
+.pcard .fig .rig.orang { height:88px; margin:0 auto; }
+.pcard .nm { font-weight:600; font-size:18px; overflow-wrap:anywhere; }
+.pcard .st { color:var(--soft); font-size:14px; }
+.pcard .hp { color:var(--bad); letter-spacing:3px; white-space:nowrap; }
+.pcard progress { width:100%; }
+.pcard .sc { font:700 22px 'Red Hat Display', system-ui, sans-serif; text-align:right; font-variant-numeric:tabular-nums; }
+.pcard .gr { color:var(--soft); text-align:right; font-size:14px; }
+.pcard.top1 { border:2px solid var(--accent); }
+.pcard.top2, .pcard.top3 { border-color:var(--edge); }
+.pcard.top1 .no { color:var(--accent); }
+.pcard.out { opacity:.65; }
+.pcard.out .fig { filter:grayscale(1); }
+@media (max-width:700px) {
+  .pcard { grid-template-columns:28px 48px minmax(0,1fr) auto; row-gap:0; padding:6px 10px; }
+  .pcard .fig .rig.orang { height:72px; }
+  .pcard progress, .pcard .gr { display:none; }
+  .pcard .sc { grid-column:4; font-size:18px; }
+  .pcard .hp { grid-column:3; grid-row:2; }
+}

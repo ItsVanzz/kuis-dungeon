@@ -142,7 +142,7 @@ addEventListener('keydown', e => {
 // Gagal jaringan: tampilkan tombol coba lagi, jangan biarkan layar macet.
 function failed(err, retry) {
   clearInterval(ticker);
-  if (err.status === 404) { store.set('token', null); token = null; show('join'); }
+  if (err.status === 404) { store.set('token', null); token = null; resetJoin(); }
   $('error').textContent = err.message === 'Failed to fetch' ? 'Koneksi terputus.' : err.message;
   if (err.status === 404) return;
   const b = el('button', 'Coba lagi');
@@ -240,20 +240,37 @@ async function finish(me) {
   refresh();
 }
 
+let roomCode = '';
+function resetJoin() { show('join'); $('codeform').hidden = false; $('form').hidden = true; $('code').focus(); }
+async function pickRoom(code) {
+  try {
+    const r = await api('cek', { code });
+    roomCode = code.trim();
+    $('roomlabel').textContent = `Room: ${r.name} (${roomCode})`;
+    $('codeform').hidden = true; $('form').hidden = false; $('name').focus();
+  } catch (err) { resetJoin(); $('error').textContent = err.message; }
+}
+$('codeform').onsubmit = async e => {
+  e.preventDefault();
+  const button = e.submitter; button.disabled = true;
+  await pickRoom($('code').value);
+  button.disabled = false;
+};
+$('changecode').onclick = resetJoin;
 $('form').onsubmit = async e => {
   e.preventDefault();
   const button = e.submitter; button.disabled = true;
   try {
-    ({ token } = await api('join', { code: $('code').value, name: $('name').value, avatar }));
+    ({ token } = await api('join', { code: roomCode, name: $('name').value, avatar }));
     store.set('token', token);
-    store.set('room', $('code').value.trim());
+    store.set('room', roomCode);
     store.set('lobby', '1');
     floor = -1;
     lobby();
   } catch (err) { $('error').textContent = err.message; }
   button.disabled = false;
 };
-$('leave').onclick = () => { clearInterval(boardTimer); store.set('token', null); store.set('lobby', null); token = null; show('join'); };
+$('leave').onclick = () => { clearInterval(boardTimer); store.set('token', null); store.set('lobby', null); token = null; resetJoin(); };
 
 function lobby() {
   show('lobby');
@@ -278,3 +295,4 @@ const scanned = new URLSearchParams(location.search).get('k');
 if (scanned) $('code').value = scanned;
 // Muat ulang halaman melanjutkan permainan yang sama, kecuali scan kode lain.
 if (token && (!scanned || scanned === store.get('room'))) store.get('lobby') ? lobby() : enter();
+else if (scanned) pickRoom(scanned);  // dari scan QR: kode sudah ada, langsung minta nama
