@@ -43,21 +43,41 @@ tr.you { background:var(--line); }
 .dress button { flex-direction:column; align-items:flex-start; gap:0; min-width:0; text-align:left; }
 .dress button span:first-child { color:var(--soft); font-size:14px; }
 .preview { position:sticky; top:0; z-index:1; background:var(--bg); padding:8px 0; }
-.preview svg { display:block; height:min(240px,34dvh); width:100%; }
+.preview .rig.orang { height:min(260px,36dvh); margin:0 auto; }
+/* rakitan PNG: semua lapisan berukuran sama dan ditumpuk */
+.rig { display:block; position:relative; }
+.rig img { position:absolute; left:0; top:0; width:100%; height:100%; max-width:none; user-select:none; }
+.rig.orang { aspect-ratio:120/222; height:100%; }
+.rig.goblin { aspect-ratio:132/140; width:100%; }
+.rig.naga { aspect-ratio:160/150; width:100%; }
+/* kepala saja: perbesar lapisan, potong sisanya */
+.rig.orang.kepala { aspect-ratio:52/56; height:100%; margin:0 auto; overflow:hidden; }
+.rig.orang.kepala img { width:230.8%; height:396.4%; left:-65.4%; top:-7.1%; }
+/* gerak halus supaya tokoh terasa hidup */
+.napas { animation:napas 2.8s ease-in-out infinite; }
+.kedip { opacity:0; }
+.napas.kedip { animation:napas 2.8s ease-in-out infinite, kedip 4.2s step-end infinite; }
+.ancang { transform-origin:50% 100%; animation:ancang 1.6s ease-in-out infinite; }
+.kepak { transform-origin:62% 54%; animation:kepak 1.8s ease-in-out infinite; }
+.rig.naga .sembur.napas { transform-origin:21% 40%; animation:sembur .45s ease-in-out infinite alternate; }
+@keyframes napas { 50% { transform:translateY(-.7%); } }
+@keyframes kedip { 0% { opacity:0; } 94% { opacity:1; } 97% { opacity:0; } }
+@keyframes ancang { 50% { transform:scale(1.03,.96); } }
+@keyframes kepak { 50% { transform:rotate(-6deg); } }
+@keyframes sembur { from { transform:scale(.85); opacity:.85; } to { transform:scale(1.08); } }
 #dress button { scroll-margin-top:calc(min(240px,34dvh) + 24px); }
 .hud { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; font-variant-numeric:tabular-nums; }
 .hearts { color:var(--bad); font-size:24px; line-height:1; letter-spacing:4px; }
 .stage { display:flex; justify-content:space-between; align-items:flex-end; height:150px; margin:8px 0;
   border-bottom:8px solid var(--line); padding:0 8px; }
 .stage > div { width:45%; max-width:120px; }
-.stage svg { width:100%; height:140px; }
-.stage #hero svg { height:148px; }
+.stage #hero { height:148px; display:flex; justify-content:center; }
+.stage #foe { display:flex; align-items:flex-end; }
 /* lawan bos: pemain mengecil, bos membesar */
-.stage > #foe.boss { width:68%; max-width:240px; }
+.stage > #foe.boss { width:56%; max-width:200px; }
 .stage:has(> #foe.boss) { height:190px; }
 .stage:has(> #foe.boss) #hero { width:28%; }
-.stage:has(> #foe.boss) #hero svg { height:90px; }
-.stage #foe.boss svg { height:182px; }
+.stage:has(> #foe.boss) #hero { height:92px; }
 .bar { height:8px; background:var(--line); border-radius:4px; overflow:hidden; }
 .bar i { display:block; height:100%; background:var(--accent); transform-origin:left; }
 .qtext { font-size:18px; white-space:pre-wrap; overflow-wrap:anywhere; }
@@ -81,7 +101,8 @@ progress { width:100%; height:8px; accent-color:var(--accent); }
 .grid { display:grid; grid-template-columns:repeat(7,1fr); max-width:420px; margin:12px auto; gap:2px; }
 .grid button { aspect-ratio:1; min-height:0; min-width:0; padding:0; border:0; border-radius:4px; background:var(--panel); }
 .grid button.wall { background:var(--edge); box-shadow:inset 0 -6px #4a4f60; opacity:1; }
-.grid svg { width:100%; height:100%; }
+.grid .rig { pointer-events:none; }
+.grid .rig.goblin { width:100%; }
 .foehp { text-align:right; }
 .foehp progress { width:120px; margin-left:8px; accent-color:var(--bad); }
 

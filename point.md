@@ -150,5 +150,8 @@ Saat melawan Naga api, karakter pemain dikecilkan dan naga dibesarkan.
 ## Point 29 (5 Desember 2026): monster biasa jadi goblin
 Pengguna memberi gambar contoh goblin. Dibuat goblin orisinal (tidak menyalin gambar), tiga variasi: pentung, ketapel, tameng. Menggantikan slime, kelelawar, golem.
 
+## Point 30 (6 Desember 2026): gambar PNG, lebih hidup, naga merah
+Karakter, goblin, dan naga kini dirakit dari 177 file PNG di static/aset (bisa diganti satu per satu). Gambar lebih berbayang, proporsi lebih tinggi, ada gerak napas, kedip, kepak sayap, sembur api. Naga jadi merah. Level gambar: ilustrasi vektor, belum semi-realistis seperti ilustrator.
+
 ## Belum diputuskan
 - Layanan hosting

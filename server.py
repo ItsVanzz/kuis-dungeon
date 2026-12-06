@@ -281,14 +281,14 @@ def admin(action, body):
 class Handler(BaseHTTPRequestHandler):
     timeout = 60
 
-    def reply(self, code, body, ctype="application/json"):
+    def reply(self, code, body, ctype="application/json", cache=None):
         if not isinstance(body, bytes):
             body = json.dumps(body).encode()
         self.send_response(code)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("Cache-Control", "no-store" if ctype == "application/json" else "no-cache")
+        self.send_header("Cache-Control", cache or ("no-store" if ctype == "application/json" else "no-cache"))
         self.end_headers()
         self.wfile.write(body)
 
@@ -298,6 +298,8 @@ class Handler(BaseHTTPRequestHandler):
             file = ROOT / "static/index.html"
         elif path == "/admin":
             file = ROOT / "static/admin.html"
+        elif path.startswith("/aset/"):
+            file = ROOT / "static/aset" / Path(path).name
         elif path.startswith("/img/"):
             file = IMG / Path(path).name
         else:
@@ -305,7 +307,7 @@ class Handler(BaseHTTPRequestHandler):
         ext = file.suffix[1:]
         if ext not in TYPES or not file.is_file():
             return self.reply(404, {"error": "Tidak ditemukan"})
-        self.reply(200, file.read_bytes(), TYPES[ext])
+        self.reply(200, file.read_bytes(), TYPES[ext], "max-age=3600" if path.startswith("/aset/") else None)
 
     def do_POST(self):
         path = urlparse(self.path).path

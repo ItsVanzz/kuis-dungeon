@@ -36,6 +36,13 @@ Sistem operasi sendiri masih bisa menulis log di penyimpanan internal.
 Karakter berjalan di peta (ketuk lantai, tombol panah, atau "Datangi monster"). Satu monster satu soal,
 tiga monster per lantai, 3 soal terakhir melawan Naga api (kalah hanya bila ketiganya benar). Level naik tiap 3 jawaban benar (hanya tampilan).
 
+## Mengganti gambar
+
+Semua tokoh ada di `static/aset` sebagai PNG berlatar transparan, misalnya `rambut-0-0.png`, `baju-0-0.png`,
+`topi-0.png`, `goblin-0.png`, `naga-tubuh.png`. Timpa file dengan gambar sendiri yang ukuran kanvas dan posisinya sama:
+karakter 360x666, goblin 396x420, naga 640x600. Angka di nama mengikuti urutan pilihan di `static/art.js`.
+Gambar bawaan dibuat ulang dengan `node alat/buat_aset.js` (ini menimpa gambar buatan sendiri).
+
 ## Format DOCX
 
     1. Pertanyaan
@@ -70,4 +77,3 @@ Atur variabel ADMIN_PASSWORD (panjang, jangan mudah ditebak) dan PORT bila dimin
 
     sudo pacman -S python-pillow python-docx
     python test.py
-# kuis-dungeon
