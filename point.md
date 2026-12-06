@@ -153,5 +153,21 @@ Pengguna memberi gambar contoh goblin. Dibuat goblin orisinal (tidak menyalin ga
 ## Point 30 (6 Desember 2026): gambar PNG, lebih hidup, naga merah
 Karakter, goblin, dan naga kini dirakit dari 177 file PNG di static/aset (bisa diganti satu per satu). Gambar lebih berbayang, proporsi lebih tinggi, ada gerak napas, kedip, kepak sayap, sembur api. Naga jadi merah. Level gambar: ilustrasi vektor, belum semi-realistis seperti ilustrator.
 
+## Point 31 (6 Desember 2026): cara hosting
+Cukup satu alamat: / untuk pemain, /admin untuk admin. Tidak perlu beli domain. Usulan: Railway (Docker, volume di /data, alamat bawaan). Kode diunggah ke repo GitHub privat; buat .gitignore dulu agar data tidak ikut. Variabel: ADMIN_PASSWORD, PORT=8000. Render gratis tidak cocok (penyimpanan hilang). Belum diuji di hosting.
+
+## Point 32 (6 Desember 2026): folder asset
+Pengguna ingin semua karakter ada di folder asset dalam game. 177 PNG dipindah dari static/aset ke asset/karakter/(tubuh, mata, rambut, baju, celana, sepatu, topi, wajah, tas, senjata) dan asset/monster/(goblin, naga).
+
+## Point 33 (6 Desember 2026): ruang kostum terpisah
+Alur pemain: masuk room (kode dan nama) dulu, baru masuk ruang kostum, lalu tekan "Mulai main". Penampilan disimpan ke server lewat /api/avatar dan hanya bisa diganti sebelum soal pertama.
+
 ## Belum diputuskan
 - Layanan hosting
+
+## Point 34 — Tampilan Stitch + ganti tema
+- Seluruh UI (pemain + admin) diganti ke gaya sistem desain Stitch: terang, biru tua, tepi lembut, kartu datar, huruf Red Hat Display / Instrument Sans / Source Code Pro (Google Fonts, cadangan system-ui).
+- Ganti tema: 3 pilihan (Terang = Stitch, Gelap, Senja) lewat dropdown "Tema" di bilah atas, pemain dan admin. Disimpan di localStorage (try/catch); bawaan mengikuti prefers-color-scheme.
+- File: static/theme.js (baru), static/style.css (token per [data-theme]), index.html & admin.html (bilah atas + font).
+- Ruang kostum layar lebar: pratinjau kiri, pilihan kanan (2 kolom).
+- Belum: ikon Material Symbols (tidak dipakai), uji di HP asli.

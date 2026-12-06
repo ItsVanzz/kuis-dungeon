@@ -1,12 +1,15 @@
-/* Dunia: ruang batu diterangi obor. Satu aksen (api), warna lain hanya untuk benar/salah. */
-:root { color-scheme: dark; --bg:#191b22; --panel:#232631; --line:#3a3e4c; --edge:#767c90; --ink:#f2eee4; --soft:#aeb0bb;
-  --accent:#f0a542; --accent-ink:#201507; --good:#6fcf8e; --bad:#ff7d73; }
-body.admin { color-scheme: light; --bg:#f4f3ef; --panel:#fff; --line:#d6d3ca; --edge:#85827a; --ink:#22242b; --soft:#5b5e69;
-  --accent:#9a5300; --accent-ink:#fff; --good:#1d7a40; --bad:#b3261e; }
+/* Desain: sistem Stitch (terang, biru tua, tepi lembut, datar). Tema lewat [data-theme] di <html>. */
+:root, :root[data-theme=terang] { color-scheme:light; --bg:#faf8f5; --panel:#fff; --line:#e4e0d8; --edge:#8a8fa0; --ink:#1b2338; --soft:#596075;
+  --accent:#1f2a4d; --accent-ink:#fff; --good:#1d7a40; --bad:#b3261e; --shade:#d9d5cb; }
+:root[data-theme=gelap] { color-scheme:dark; --bg:#12151f; --panel:#1b2030; --line:#2c3347; --edge:#6a7391; --ink:#eef0f6; --soft:#a3aabd;
+  --accent:#c4cffe; --accent-ink:#121a3a; --good:#6fcf8e; --bad:#ff8a80; --shade:#3a4260; }
+:root[data-theme=senja] { color-scheme:dark; --bg:#211a2b; --panel:#2d2340; --line:#43375a; --edge:#8a7da6; --ink:#f4eee6; --soft:#bdb2cf;
+  --accent:#f0a542; --accent-ink:#201507; --good:#6fcf8e; --bad:#ff8a80; --shade:#554a70; }
 * { box-sizing: border-box; }
-body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui, sans-serif; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 'Instrument Sans', system-ui, sans-serif; }
 main { max-width:560px; margin:0 auto; padding:16px 16px calc(32px + env(safe-area-inset-bottom)); }
 .admin main { max-width:880px; }
+h1, h2, .bigcode, .brand { font-family:'Red Hat Display', 'Instrument Sans', system-ui, sans-serif; }
 h1 { font-size:clamp(24px,6vw,32px); line-height:1.2; margin:8px 0 16px; }
 h2 { font-size:20px; margin:24px 0 8px; }
 [hidden] { display:none !important; }
@@ -100,7 +103,7 @@ tr.you { background:var(--line); }
 progress { width:100%; height:8px; accent-color:var(--accent); }
 .grid { display:grid; grid-template-columns:repeat(7,1fr); max-width:420px; margin:12px auto; gap:2px; }
 .grid button { aspect-ratio:1; min-height:0; min-width:0; padding:0; border:0; border-radius:4px; background:var(--panel); }
-.grid button.wall { background:var(--edge); box-shadow:inset 0 -6px #4a4f60; opacity:1; }
+.grid button.wall { background:var(--edge); box-shadow:inset 0 -6px #var(--shade); opacity:1; }
 .grid .rig { pointer-events:none; }
 .grid .rig.goblin { width:100%; }
 .foehp { text-align:right; }
@@ -112,3 +115,24 @@ progress { width:100%; height:8px; accent-color:var(--accent); }
 .opt { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0; }
 .opt input[type=radio] { width:24px; height:24px; }
 .thumb { max-height:80px; }
+
+/* Stitch: bilah atas, kartu, tombol */
+.top { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 16px; background:var(--panel); border-bottom:1px solid var(--line); }
+.brand { font-weight:700; font-size:18px; letter-spacing:.2px; }
+.top label { display:flex; align-items:center; gap:8px; margin:0; font-size:14px; }
+.top select { min-height:36px; padding:4px 8px; }
+button, input, select, textarea, .file { border-color:var(--line); }
+input:focus, textarea:focus, select:focus { border-color:var(--accent); }
+button.primary { border-radius:8px; }
+.code, #code, .bigcode { font-family:'Source Code Pro', ui-monospace, monospace; }
+main > section { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:20px; margin-top:16px; }
+#editor .card, #live .card { background:var(--bg); }
+th { font-size:13px; text-transform:uppercase; letter-spacing:.04em; background:var(--bg); }
+.preview { background:var(--panel); }
+@media (min-width:860px) {
+  main:has(#lobby:not([hidden])) { max-width:960px; }
+  #lobby:not([hidden]) { display:grid; grid-template-columns:minmax(260px,1fr) 1.4fr; gap:0 24px; align-items:start; }
+  #lobby > h1, #lobby > .soft, #lobby > #start { grid-column:1/-1; }
+  #lobby .preview { grid-column:1; grid-row:3; top:16px; background:var(--bg); border-radius:12px; }
+  #lobby .dress { grid-column:2; grid-row:3; }
+}

@@ -126,6 +126,20 @@ def grade(room, p, choice):
     return {"correct": ok, "gain": gain, "timeout": original is None}
 
 
+def clean_avatar(raw):
+    raw = raw if isinstance(raw, dict) else {}
+    return {k: v for k, v in raw.items() if k in AVATAR_KEYS and type(v) is int and 0 <= v < 10}
+
+
+def set_avatar(body):
+    _, room, p = find_player(str(body.get("token", "")))
+    if p["answers"] or p["current"]:
+        raise Bad("Penampilan tidak bisa diganti setelah permainan dimulai", 409)
+    p["avatar"] = clean_avatar(body.get("avatar"))
+    save_db()
+    return {}
+
+
 def join(body):
     code = str(body.get("code", "")).strip()
     name = " ".join(str(body.get("name", "")).split())[:20]
@@ -138,9 +152,7 @@ def join(body):
         raise Bad("Nama sudah dipakai di room ini")
     if len(room["players"]) >= 100:
         raise Bad("Room penuh")
-    avatar = body.get("avatar") if isinstance(body.get("avatar"), dict) else {}
-    avatar = {k: v for k, v in avatar.items()
-              if k in AVATAR_KEYS and type(v) is int and 0 <= v < 10}
+    avatar = clean_avatar(body.get("avatar"))
     order = list(range(len(room["questions"])))
     if room["shuffle"]:
         random.shuffle(order)
@@ -298,8 +310,11 @@ class Handler(BaseHTTPRequestHandler):
             file = ROOT / "static/index.html"
         elif path == "/admin":
             file = ROOT / "static/admin.html"
-        elif path.startswith("/aset/"):
-            file = ROOT / "static/aset" / Path(path).name
+        elif path.startswith("/asset/"):
+            file = (ROOT / path[1:]).resolve()
+            # hanya PNG di dalam folder asset, supaya "../" tidak bisa keluar
+            if file.suffix != ".png" or not file.is_relative_to((ROOT / "asset").resolve()):
+                return self.reply(404, {"error": "Tidak ditemukan"})
         elif path.startswith("/img/"):
             file = IMG / Path(path).name
         else:
@@ -307,7 +322,7 @@ class Handler(BaseHTTPRequestHandler):
         ext = file.suffix[1:]
         if ext not in TYPES or not file.is_file():
             return self.reply(404, {"error": "Tidak ditemukan"})
-        self.reply(200, file.read_bytes(), TYPES[ext], "max-age=3600" if path.startswith("/aset/") else None)
+        self.reply(200, file.read_bytes(), TYPES[ext], "max-age=3600" if path.startswith("/asset/") else None)
 
     def do_POST(self):
         path = urlparse(self.path).path
@@ -330,7 +345,7 @@ class Handler(BaseHTTPRequestHandler):
                     with LOCK:
                         result = admin(action, body)
             else:
-                fn = {"/api/join": join, "/api/next": next_question, "/api/answer": answer, "/api/board": board}.get(path)
+                fn = {"/api/join": join, "/api/avatar": set_avatar, "/api/next": next_question, "/api/answer": answer, "/api/board": board}.get(path)
                 if not fn:
                     raise Bad("Tidak ditemukan", 404)
                 with LOCK:

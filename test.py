@@ -43,7 +43,10 @@ for n in range(1, 4):  # tiga kali salah = gugur
     assert not r["correct"] and r["me"]["lives"] == 3 - n
     call("/api/answer", {"token": tok, "number": n, "choice": wrong}, expect=409)
 assert call("/api/next", {"token": tok})["done"]
+call("/api/avatar", {"token": tok, "avatar": {"top": 3}}, expect=409)  # sudah menjawab
 tok2 = call("/api/join", {"code": code, "name": "Sari"})["token"]
+call("/api/avatar", {"token": tok2, "avatar": {"top": 3, "bad": 1, "hair": 99}})
+assert server.DB["rooms"][code]["players"][tok2]["avatar"] == {"top": 3}
 s = call("/api/next", {"token": tok2})
 right = next(i for i, o in enumerate(s["options"]) if o["text"] == "2")
 r = call("/api/answer", {"token": tok2, "number": 1, "choice": right})
@@ -63,7 +66,7 @@ server.DB["rooms"][code]["players"][tok2]["current"]["start"] -= 100
 assert call("/api/next", {"token": tok2})["me"]["lives"] == 2
 adm("close", {"code": code})
 call("/api/join", {"code": code, "name": "Telat"}, expect=404)
-for bad in ("/server.py", "/../server.py", "/img/../db.json", "/db.json"):
+for bad in ("/asset/../server.py", "/asset/../data/db.json", "/server.py", "/../server.py", "/img/../db.json", "/db.json"):
     try:
         urllib.request.urlopen(BASE + bad)
         raise AssertionError(bad)
@@ -105,7 +108,10 @@ for block in maps:
         seen.add(i)
         todo += [n for n in (i - 7, i + 7, i - 1 if i % 7 else -1, i + 1 if i % 7 < 6 else -1) if 0 <= n < 49]
     assert all(grid.index(c) in seen for c in "123"), grid
-with urllib.request.urlopen(BASE + "/aset/naga-tubuh.png") as r:
+with urllib.request.urlopen(BASE + "/asset/monster/naga/naga-tubuh.png") as r:
     assert r.read(8) == b"\x89PNG\r\n\x1a\n"
+art = (server.ROOT / "static/art.js").read_text()
+folders = dict(re.findall(r"(\w+):'((?:karakter|monster)/\w+)'", art))
+assert folders and all(list((server.ROOT / "asset" / d).glob(k + "*.png")) for k, d in folders.items())
 httpd.shutdown()
 print("SEMUA LULUS")

@@ -1,7 +1,8 @@
-// Membuat semua PNG di static/aset. Hanya perlu dijalankan bila gambarnya diubah:
+// Membuat semua PNG di folder asset. Hanya perlu dijalankan bila gambarnya diubah:
 //   node alat/buat_aset.js      (butuh paket playwright dan Chromium)
 const fs = require('fs'), path = require('path'), { chromium } = require('playwright');
-const OUT = path.join(__dirname, '..', 'static', 'aset');
+const OUT = path.join(__dirname, '..', 'asset');
+const FOLDER = { kaki:'karakter/tubuh', kepala:'karakter/tubuh', kedip:'karakter/tubuh', tangan:'karakter/tubuh', mata:'karakter/mata', rambut:'karakter/rambut', rambutbelakang:'karakter/rambut', baju:'karakter/baju', celana:'karakter/celana', sepatu:'karakter/sepatu', topi:'karakter/topi', helm:'karakter/topi', tudung:'karakter/topi', tudungbelakang:'karakter/topi', wajah:'karakter/wajah', ranselbelakang:'karakter/tas', ranseldepan:'karakter/tas', selempang:'karakter/tas', senjata:'karakter/senjata', goblin:'monster/goblin', naga:'monster/naga' };
 
 const mix = (hex, to, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - t) + to * t).toString(16).padStart(2, '0')).join('');
 const dark = (h, t = .35) => mix(h, 0, t), light = (h, t = .3) => mix(h, 255, t);
@@ -179,7 +180,6 @@ function semua() {
 }
 
 (async () => {
-  fs.mkdirSync(OUT, { recursive: true });
   const browser = await chromium.launch(), page = await browser.newPage();
   // naga memakai gradasi yang dibuat saat modul dimuat, jadi definisinya disimpan sekali
   const fixedDefs = defs;
@@ -188,7 +188,9 @@ function semua() {
     const body = a.body();
     await page.setViewportSize({ width: a.w, height: a.h });
     await page.setContent(`<body style="margin:0"><svg xmlns="http://www.w3.org/2000/svg" width="${a.w}" height="${a.h}" viewBox="${a.box}" style="display:block"><defs>${fixedDefs}${defs}</defs>${body}</svg>`);
-    await page.screenshot({ path: path.join(OUT, a.name + '.png'), omitBackground: true });
+    const dir = path.join(OUT, FOLDER[a.name.split('-')[0]]);
+    fs.mkdirSync(dir, { recursive: true });
+    await page.screenshot({ path: path.join(dir, a.name + '.png'), omitBackground: true });
   }
   await browser.close();
   console.log(semua().length, 'PNG dibuat');

@@ -3,5 +3,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr t
 WORKDIR /app
 COPY server.py impor.py qr.py ./
 COPY static ./static
+COPY asset ./asset
 ENV DATA_DIR=/data PYTHONUNBUFFERED=1
 CMD ["python", "server.py"]

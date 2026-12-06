@@ -1,19 +1,24 @@
 <!doctype html>
 <html lang="id">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Kuis Dungeon</title><link rel="stylesheet" href="/style.css"></head>
+<title>Kuis Dungeon</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Red+Hat+Display:wght@500;700&family=Source+Code+Pro:wght@500&display=swap"><script src="/theme.js"></script><link rel="stylesheet" href="/style.css"></head>
 <body>
+<header class="top"><span class="brand">Kuis Dungeon</span><span id="themeslot"></span></header>
 <main>
   <section id="join">
     <h1>Kuis Dungeon</h1>
     <form id="form">
       <label for="code">Kode room</label><input id="code" inputmode="numeric" maxlength="6" required autocomplete="off">
       <label for="name">Namamu</label><input id="name" maxlength="20" required autocomplete="nickname">
-      <h2>Hias karakter</h2>
-      <div class="preview" id="preview"></div>
-      <div class="dress" id="dress"></div>
-      <button class="primary wide">Masuk dungeon</button>
+      <button class="primary wide">Masuk room</button>
     </form>
+  </section>
+  <section id="lobby" hidden>
+    <h1>Ruang kostum</h1>
+    <p class="soft" id="lobbyname"></p>
+    <div class="preview" id="preview"></div>
+    <div class="dress" id="dress"></div>
+    <button class="primary wide" id="start">Mulai main</button>
   </section>
   <section id="map" hidden>
     <h1 class="sr-only">Peta dungeon</h1>

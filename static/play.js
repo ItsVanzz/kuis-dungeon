@@ -13,7 +13,7 @@ async function api(path, body) {
   if (!res.ok) throw Object.assign(new Error(data.error || 'Server bermasalah'), { status: res.status });
   return data;
 }
-function show(id) { for (const s of ['join', 'map', 'game', 'end']) $(s).hidden = s !== id; $('error').textContent = ''; }
+function show(id) { for (const s of ['join', 'lobby', 'map', 'game', 'end']) $(s).hidden = s !== id; $('error').textContent = ''; }
 function el(tag, text) { const e = document.createElement(tag); if (text != null) e.textContent = text; return e; }
 
 function dress() {
@@ -247,15 +247,34 @@ $('form').onsubmit = async e => {
     ({ token } = await api('join', { code: $('code').value, name: $('name').value, avatar }));
     store.set('token', token);
     store.set('room', $('code').value.trim());
+    store.set('lobby', '1');
     floor = -1;
-    enter();
+    lobby();
   } catch (err) { $('error').textContent = err.message; }
   button.disabled = false;
 };
-$('leave').onclick = () => { clearInterval(boardTimer); store.set('token', null); token = null; show('join'); };
+$('leave').onclick = () => { clearInterval(boardTimer); store.set('token', null); store.set('lobby', null); token = null; show('join'); };
 
-dress();
+function lobby() {
+  show('lobby');
+  $('lobbyname').textContent = `Room ${store.get('room') || ''}. Pilih penampilan, lalu mulai.`;
+  dress();
+}
+$('start').onclick = async () => {
+  $('start').disabled = true;
+  try {
+    await api('avatar', { token, avatar });
+    store.set('lobby', null);
+    enter();
+  } catch (err) {
+    // 409: permainan sudah berjalan di perangkat lain, langsung lanjut
+    if (err.status === 409) { store.set('lobby', null); return enter(); }
+    failed(err, () => $('start').click());
+  }
+  $('start').disabled = false;
+};
+
 const scanned = new URLSearchParams(location.search).get('k');
 if (scanned) $('code').value = scanned;
 // Muat ulang halaman melanjutkan permainan yang sama, kecuali scan kode lain.
-if (token && (!scanned || scanned === store.get('room'))) enter();
+if (token && (!scanned || scanned === store.get('room'))) store.get('lobby') ? lobby() : enter();
