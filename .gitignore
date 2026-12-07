@@ -2,5 +2,5 @@ data/
 tmp/
 home/
 opt/
-pkg/
-point.md
+__pycache__/
+*.pyc

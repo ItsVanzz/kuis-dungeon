@@ -194,3 +194,11 @@ Alur pemain: masuk room (kode dan nama) dulu, baru masuk ruang kostum, lalu teka
 ## Point 38 — Dashboard di tab yang sama + tombol Kembali
 - "Lihat dashboard" tidak lagi membuka tab baru: pindah ke /dashboard di tab yang sama. Tombol "Kembali" (hanya tampil untuk admin) kembali ke /admin#room=KODE, yang otomatis masuk lagi (password dari sessionStorage tab) dan membuka tampilan QR room itu.
 - Dashboard yang dibuka tanpa lewat admin tidak punya tombol Kembali.
+
+- Revisi tampilan room admin: kartu lega dua kolom (QR kiri 240px; kanan kode, alamat, dan tombol Lihat dashboard / Unduh CSV / Tutup room dengan jarak). Di HP bertumpuk satu kolom.
+
+- Revisi tombol room: "Lihat dashboard" di dalam kotak di bawah kode; "Unduh nilai (CSV)" dan "Tutup room" di bawah kotak (di luar).
+
+- Revisi tombol room: "Lihat dashboard" memanjang penuh di luar kotak, di atas dua tombol "Unduh nilai (CSV)" dan "Tutup room" (sejajar dua kolom).
+
+- Jarak tombol room dilonggarkan (kotak, Lihat dashboard, dua tombol bawah).
