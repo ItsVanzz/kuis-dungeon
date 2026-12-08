@@ -8,7 +8,7 @@ if ! ln -sf x "$D/opt/.uji" 2>/dev/null; then
   exit 1
 fi
 rm "$D/opt/.uji"
-urls="$(pacman -Sp --print-format '%l' tesseract tesseract-data-ind tesseract-data-eng)"
+urls="$(pacman -Sp --print-format '%l' tesseract tesseract-data-ind tesseract-data-eng poppler)"
 for url in $urls; do
   case "$url" in
     file://*) src="${url#file://}"; f="$D/pkg/$(basename "$src")"; cp "$src" "$f"; cp "$src.sig" "$f.sig" ;;

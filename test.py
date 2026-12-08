@@ -113,6 +113,7 @@ for block in maps:
         seen.add(i)
         todo += [n for n in (i - 7, i + 7, i - 1 if i % 7 else -1, i + 1 if i % 7 < 6 else -1) if 0 <= n < 49]
     assert all(grid.index(c) in seen for c in "123"), grid
+call("/api/admin/pdf", {"data": "aGFsbG8="}, "rahasia", expect=400)  # bukan PDF
 for page in ("/hasil", "/dashboard", "/admin", "/"):
     with urllib.request.urlopen(BASE + page) as r:
         assert r.status == 200 and b"<html" in r.read(400), page

@@ -218,3 +218,11 @@ Alur pemain: masuk room (kode dan nama) dulu, baru masuk ruang kostum, lalu teka
 - Tombol Kembali di halaman hasil hanya untuk admin (password disimpan di sessionStorage tab). Dashboard sekarang selalu punya Kembali ke hasil.
 - test.py kini juga memeriksa /hasil, /dashboard, /admin, / mengembalikan halaman.
 - Belum ditandai v1.0.0 (menunggu persetujuan hasilnya).
+
+## Point 41 — Impor PDF dan batas file 20 MB
+- Admin > editor soal: tombol baru "Impor PDF". PDF berteks dibaca dengan pdftotext (poppler). PDF scan/foto (tanpa teks) otomatis dibaca per halaman: pdftoppm 150 dpi + Tesseract OCR, maksimal 25 halaman (impor.PDF_OCR_HALAMAN). Teks hasil baca muncul di kotak untuk diperbaiki lalu diproses ulang, sama seperti baca foto.
+- Format soal sama: "1. Pertanyaan", "A." sampai "D.", "Jawaban: B".
+- Batas unggah file impor naik ke 20 MB (MAX_BODY server 30 MB karena base64 menambah sepertiga). Pemeriksaan juga di browser. Gambar di dalam soal tetap maksimal 5 MB per gambar.
+- Gambar/diagram di dalam PDF tidak ikut terambil (hanya teks). DOCX masih bisa membawa gambar.
+- Dependensi: Dockerfile ditambah poppler-utils; pasang-ocr.sh ikut mengunduh paket poppler ke folder opt (lokal). Bila poppler sudah terpasang di sistem, tidak perlu apa-apa.
+- Uji: PDF berteks 3 soal terbaca 3/3 soal, PDF scan 3/3 lewat OCR, 19 MB dan 21 MB diterima server (ditolak isi bukan PDF, bukan karena ukuran). Belum diuji: PDF dua kolom, PDF 20 MB asli, kecepatan OCR di Celeron N4020.

@@ -125,6 +125,7 @@ function importer(id, action, max) {
     e.target.value = '';
     if (!file) return;
     try {
+      if (file.size > 20 * 1024 * 1024) throw new Error('File terlalu besar. Batasnya 20 MB.');
       const data = await readFile(file, max);
       $('error').textContent = 'Sedang membaca file...';
       const r = await api(action, { data });
@@ -134,6 +135,7 @@ function importer(id, action, max) {
   };
 }
 importer('docx', 'docx');
+importer('pdf', 'pdf');
 importer('ocr', 'ocr', 2400);
 $('reparse').onclick = async () => {
   try { addImported((await api('parse', { text: $('ocrtext').value })).questions); }

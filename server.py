@@ -30,7 +30,7 @@ BOSS = 3  # soal terakhir melawan bos
 AVATAR_KEYS = ("skin", "hair", "color", "eyes", "top", "topColor", "pants", "pantsColor", "shoes",
                "head", "face", "bag", "weapon")
 GRACE = 2  # detik toleransi jaringan
-MAX_BODY = 14_000_000
+MAX_BODY = 30_000_000  # file impor sampai 20 MB (base64 menambah sepertiga)
 MAX_PLAYERS = int(os.environ.get("MAX_PLAYERS", 300))  # pemain per room
 LOCK = threading.RLock()
 # shortcut: satu file JSON ditulis ulang tiap jawaban; pindah ke SQLite bila ratusan pemain sekaligus.
@@ -242,7 +242,7 @@ def admin(action, body):
         packs.pop(str(body.get("id")), None)
         save_db()
         return {}
-    if action in ("image", "docx", "ocr"):
+    if action in ("image", "docx", "ocr", "pdf"):
         blob = base64.b64decode(str(body.get("data", "")).split(",")[-1])
         if action == "image":
             if url := save_image(blob):
@@ -253,7 +253,7 @@ def admin(action, body):
                 return {"questions": impor.docx(blob, save_image)}
             except (zipfile.BadZipFile, KeyError, ET.ParseError):
                 raise Bad("File bukan DOCX yang valid")
-        text = impor.ocr(blob)
+        text = impor.pdf(blob) if action == "pdf" else impor.ocr(blob)
         return {"text": text, "questions": impor.parse(text.splitlines())}
     if action == "parse":
         return {"questions": impor.parse(str(body.get("text", "")).splitlines())}
@@ -361,7 +361,7 @@ class Handler(BaseHTTPRequestHandler):
                 raise Bad("Permintaan tidak valid")
             if is_admin:
                 action = path.rsplit("/", 1)[1]
-                if action in ("image", "docx", "ocr"):  # lambat, tidak menyentuh DB
+                if action in ("image", "docx", "ocr", "pdf"):  # lambat, tidak menyentuh DB
                     result = admin(action, body)
                 else:
                     with LOCK:

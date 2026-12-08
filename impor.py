@@ -1,5 +1,7 @@
 """Ubah DOCX atau teks hasil OCR menjadi daftar soal."""
+import glob
 import io
+import os
 import re
 import subprocess
 import tempfile
@@ -122,3 +124,40 @@ def ocr(blob):
     if res.returncode:
         raise ValueError("Gambar tidak bisa dibaca")
     return res.stdout
+
+
+PDF_OCR_HALAMAN = 25  # PDF scan dibaca per halaman dengan OCR (lambat), jadi dibatasi
+
+
+def pdf(blob):
+    """Teks dari PDF. PDF scan (tanpa lapisan teks) dibaca halaman demi halaman dengan OCR."""
+    with tempfile.TemporaryDirectory() as d:
+        src = os.path.join(d, "in.pdf")
+        with open(src, "wb") as f:
+            f.write(blob)
+        try:
+            res = subprocess.run(["pdftotext", src, "-"], capture_output=True, text=True, timeout=60)
+        except FileNotFoundError:
+            raise ValueError("Poppler (pdftotext) belum terpasang di server")
+        except subprocess.TimeoutExpired:
+            raise ValueError("PDF terlalu lama dibaca")
+        if res.returncode:
+            raise ValueError("File bukan PDF yang valid, atau PDF terkunci")
+        if sum(c.isalnum() for c in res.stdout) >= 40:
+            return res.stdout
+        # tidak ada teks: PDF hasil scan atau foto
+        try:
+            subprocess.run(["pdftoppm", "-r", "150", "-l", str(PDF_OCR_HALAMAN), "-png", src, os.path.join(d, "p")],
+                           capture_output=True, timeout=120, check=True)
+        except (FileNotFoundError, subprocess.CalledProcessError):
+            raise ValueError("PDF ini tidak bisa diubah jadi gambar untuk dibaca")
+        except subprocess.TimeoutExpired:
+            raise ValueError("PDF terlalu lama dibaca")
+        pages = sorted(glob.glob(os.path.join(d, "p-*.png")))
+        if not pages:
+            raise ValueError("PDF kosong")
+        out = []
+        for p in pages:
+            with open(p, "rb") as f:
+                out.append(ocr(f.read()))
+        return "\n".join(out)
