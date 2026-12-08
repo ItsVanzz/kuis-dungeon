@@ -31,6 +31,7 @@ AVATAR_KEYS = ("skin", "hair", "color", "eyes", "top", "topColor", "pants", "pan
                "head", "face", "bag", "weapon")
 GRACE = 2  # detik toleransi jaringan
 MAX_BODY = 14_000_000
+MAX_PLAYERS = int(os.environ.get("MAX_PLAYERS", 300))  # pemain per room
 LOCK = threading.RLock()
 # shortcut: satu file JSON ditulis ulang tiap jawaban; pindah ke SQLite bila ratusan pemain sekaligus.
 DB = json.loads(DB_FILE.read_text()) if DB_FILE.exists() else {"packs": {}, "rooms": {}}
@@ -150,7 +151,7 @@ def join(body):
         raise Bad("Isi nama dulu")
     if any(p["name"].lower() == name.lower() for p in room["players"].values()):
         raise Bad("Nama sudah dipakai di room ini")
-    if len(room["players"]) >= 100:
+    if len(room["players"]) >= MAX_PLAYERS:
         raise Bad("Room penuh")
     avatar = clean_avatar(body.get("avatar"))
     order = list(range(len(room["questions"])))
@@ -325,6 +326,8 @@ class Handler(BaseHTTPRequestHandler):
         path = urlparse(self.path).path
         if path == "/":
             file = ROOT / "static/index.html"
+        elif path == "/hasil":
+            file = ROOT / "static/hasil.html"
         elif path == "/dashboard":
             file = ROOT / "static/dashboard.html"
         elif path == "/admin":
@@ -379,10 +382,15 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 
+class Server(ThreadingHTTPServer):
+    request_queue_size = 512  # bawaan 5: ratusan siswa scan QR bersamaan -> "Connection reset"
+    daemon_threads = True
+
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 8000))
     print(f"Pemain : http://localhost:{port}/")
     print(f"Admin  : http://localhost:{port}/admin")
     if not os.environ.get("ADMIN_PASSWORD"):
         print(f"Password admin (sementara): {PASSWORD}")
-    ThreadingHTTPServer(("0.0.0.0", port), Handler).serve_forever()
+    Server(("0.0.0.0", port), Handler).serve_forever()

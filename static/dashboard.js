@@ -16,7 +16,6 @@ async function refresh() {
       else { pw = ''; detail = {}; try { sessionStorage.removeItem('pw'); } catch {} }
     }
     $('adm').hidden = !!pw;
-    $('back').hidden = !pw;
     $('title').textContent = d.name;
     $('sub').textContent = `Room ${code}${d.closed ? ', ditutup' : ''}. ${d.rows.length} pemain, ${d.total} soal.`;
     $('rank').replaceChildren(...d.rows.map((r, i) => {
@@ -50,7 +49,7 @@ async function refresh() {
 refresh();
 setInterval(refresh, 3000);
 
-$('back').onclick = () => { location.href = '/admin#room=' + encodeURIComponent(code); };
+$('back').onclick = () => { location.href = '/hasil?k=' + encodeURIComponent(code); };
 $('adm').onclick = () => {
   const v = prompt('Password admin untuk melihat detail jawaban:');
   if (!v) return;

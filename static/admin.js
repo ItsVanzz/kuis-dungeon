@@ -165,8 +165,8 @@ $('save').onclick = async () => {
 };
 $('liveback').onclick = home;
 $('dash').onclick = () => {
-  try { sessionStorage.setItem('pw', password); } catch {}  // dashboard memakai ini untuk detail jawaban dan tombol Kembali
-  location.href = '/dashboard?k=' + encodeURIComponent(code);
+  try { sessionStorage.setItem('pw', password); } catch {}  // halaman hasil dan dashboard memakai ini untuk detail jawaban dan tombol Kembali
+  location.href = '/hasil?k=' + encodeURIComponent(code);
 };
 $('close').onclick = async () => { if (confirm('Tutup room? Pemain tidak bisa menjawab lagi.')) { await api('close', { code }); refresh(); } };
 $('csv').onclick = async () => {
@@ -177,7 +177,7 @@ $('csv').onclick = async () => {
 };
 addEventListener('beforeunload', e => { if (dirty && !$('editor').hidden) e.preventDefault(); });
 
-// Kembali dari dashboard: masuk lagi otomatis dan buka tampilan QR room tadi.
+// Kembali dari halaman hasil: masuk lagi otomatis dan buka tampilan QR room tadi.
 try {
   const saved = sessionStorage.getItem('pw'), room = location.hash.match(/^#room=(\d+)$/);
   if (saved && room) {

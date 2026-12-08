@@ -202,3 +202,19 @@ Alur pemain: masuk room (kode dan nama) dulu, baru masuk ruang kostum, lalu teka
 - Revisi tombol room: "Lihat dashboard" memanjang penuh di luar kotak, di atas dua tombol "Unduh nilai (CSV)" dan "Tutup room" (sejajar dua kolom).
 
 - Jarak tombol room dilonggarkan (kotak, Lihat dashboard, dua tombol bawah).
+
+## Point 39 — Uji 200 pemain, dua perbaikan
+- Uji beban lokal: 200 pemain masuk bersamaan, tiap pemain jawab 10 soal, 3 dashboard memantau. Hasil awal: ~100 gagal.
+- Perbaikan 1: antrean koneksi server bawaan Python hanya 5, jadi saat 200 siswa scan QR bersamaan banyak yang "Connection reset". Sekarang `request_queue_size = 512` (class Server di server.py).
+- Perbaikan 2: batas room 100 pemain (tertulis di kode). Sekarang `MAX_PLAYERS` (bawaan 300, bisa diubah lewat variabel env).
+- Hasil sesudah: 200 pemain, 2778 request, 0 gagal, median 125 ms, p95 258 ms, max 506 ms. db.json ~62 KB.
+- Catatan: uji di 2 core bersama program penguji, bukan di Railway. Railway Free: 1 vCPU, 0,5 GB RAM, service bisa tidur. Bangunkan server sebelum kuis. Lonjakan pertama (join serentak) paling berat; sarankan siswa masuk bertahap atau tahan sampai kode dibagikan.
+- Perlu push ulang ke GitHub supaya Railway memakai perbaikan ini.
+
+## Point 40 — Halaman hasil (podium juara 1-2-3)
+- Tombol di room admin diganti jadi "Lihat hasil". Alur: QR/kode > Hasil > Dashboard. Tombol Kembali naik satu tingkat (dashboard > hasil > QR).
+- /hasil?k=KODE (static/hasil.html, hasil.js): podium 3 juara dengan karakter. Urutan layar (setelah ditukar): juara 2 kiri, juara 1 tengah (paling tinggi), juara 3 kanan. Tiap anak tangga memuat lencana karangan daun + mahkota + angka (emas/perak/perunggu), digambar sendiri sebagai SVG (bukan gambar jadi). Di bawah podium ada tombol "Lihat dashboard" ke daftar lengkap.
+- Peringkat diurutkan skor (sama dengan dashboard). Bila pemain kurang dari 3, hanya anak tangga yang terisi yang tampil.
+- Tombol Kembali di halaman hasil hanya untuk admin (password disimpan di sessionStorage tab). Dashboard sekarang selalu punya Kembali ke hasil.
+- test.py kini juga memeriksa /hasil, /dashboard, /admin, / mengembalikan halaman.
+- Belum ditandai v1.0.0 (menunggu persetujuan hasilnya).
