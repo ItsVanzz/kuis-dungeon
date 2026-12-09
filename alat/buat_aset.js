@@ -2,7 +2,7 @@
 //   node alat/buat_aset.js      (butuh paket playwright dan Chromium)
 const fs = require('fs'), path = require('path'), { chromium } = require('playwright');
 const OUT = path.join(__dirname, '..', 'asset');
-const FOLDER = { kaki:'karakter/tubuh', kepala:'karakter/tubuh', kedip:'karakter/tubuh', tangan:'karakter/tubuh', mata:'karakter/mata', rambut:'karakter/rambut', rambutbelakang:'karakter/rambut', baju:'karakter/baju', celana:'karakter/celana', sepatu:'karakter/sepatu', topi:'karakter/topi', helm:'karakter/topi', tudung:'karakter/topi', tudungbelakang:'karakter/topi', wajah:'karakter/wajah', ranselbelakang:'karakter/tas', ranseldepan:'karakter/tas', selempang:'karakter/tas', senjata:'karakter/senjata', goblin:'monster/goblin', naga:'monster/naga' };
+const FOLDER = { kaki:'karakter/tubuh', kepala:'karakter/tubuh', kedip:'karakter/tubuh', tangan:'karakter/tubuh', mata:'karakter/mata', rambut:'karakter/rambut', rambutbelakang:'karakter/rambut', baju:'karakter/baju', celana:'karakter/celana', sepatu:'karakter/sepatu', topi:'karakter/topi', helm:'karakter/topi', tudung:'karakter/topi', tudungbelakang:'karakter/topi', wajah:'karakter/wajah', ranselbelakang:'karakter/tas', ranseldepan:'karakter/tas', selempang:'karakter/tas', senjata:'karakter/senjata', goblin:'monster/goblin', naga:'monster/naga', petarung:'monster/bos-kecil', ksatria:'monster/bos-kecil', penyihir:'monster/bos-kecil', dukun:'monster/bos-kecil' };
 
 const mix = (hex, to, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - t) + to * t).toString(16).padStart(2, '0')).join('');
 const dark = (h, t = .35) => mix(h, 0, t), light = (h, t = .3) => mix(h, 255, t);
@@ -156,6 +156,112 @@ const naga = {
   api: S('M30 58Q16 48 0 54Q10 58 3 66Q14 64 8 78Q18 70 22 76Q24 66 38 63Z', '#ff7a14') + F('M31 60Q20 54 9 58Q18 61 13 68Q22 65 21 71Q26 63 36 62Z', '#ffc531') + F('M32 61Q24 58 17 61Q24 62 22 66Q28 62 35 62Z', '#fff3b8'),
 };
 
+
+// ---- empat bos kecil rancangan sendiri: kanvas 120x170, satu PNG per tokoh ----
+const duri = (cx, cy, r, n, c, len = 7) => Array.from({ length: n }, (_, i) => {
+  const a = i / n * Math.PI * 2, b = .13, x = (rr, t) => (cx + Math.cos(a + t) * rr).toFixed(1) + ' ' + (cy + Math.sin(a + t) * rr).toFixed(1);
+  return S(`M${x(r - 1, -b)}L${x(r + len, 0)}L${x(r - 1, b)}Z`, c);
+}).join('');
+const cincin = (cx, cy, r, c, n = 8, w = 2.4) => L(`M${cx - r} ${cy}a${r} ${r} 0 1 0 ${r * 2} 0a${r} ${r} 0 1 0 ${-r * 2} 0`, c, w) + duri(cx, cy, r, n, c);
+const cermin = body => `<g transform="translate(120 0) scale(-1 1)">${body}</g>`;
+const KULIT = '#d9966c', TATO = '#b8322e', BESI = '#454a56', TULANG = '#e8dcc2';
+const mini = {
+  petarung: () => {
+    const lengan = S('M45 52Q32 56 29 74L28 78L39 80Q41 68 50 62Z', KULIT) + shade('M40 66L39 80L33 78Z', .2)
+      + S('M24 50Q34 44 44 50L42 62L26 62Z', '#555b68') + F('M26 50L24 42L31 48ZM34 47L35 39L40 47ZM43 50L47 43L45 52Z', '#8b92a0')
+      + E(34, 54, 6.5, 6, KULIT) + L('M28 58Q34 62 40 58', dark(KULIT, .4), .9)
+      + S('M31 62Q13 86 10 118Q24 100 39 72Z', '#cdd4e0') + L('M30 66Q15 88 12 114', '#fff', 1, .8) + L('M14 106L19 110M17 96L22 100M22 84L27 88', '#7f8794', 1.2);
+    return S('M45 98L61 98L55 130L47 162L31 162L42 130Z', KULIT) + S('M60 98L76 98L84 130L93 162L77 162L70 130Z', KULIT)
+      + S('M40 134L54 134L51 154L36 154Z', '#e6d9b8') + S('M71 134L86 134L90 154L75 154Z', '#e6d9b8')
+      + L('M39 140L53 142M38 146L52 148M73 140L86 142M74 146L88 148', '#a89a78', 1)
+      + S('M29 160Q40 154 50 160L50 167L27 167Z', KULIT) + S('M75 160Q86 154 96 162L98 167L74 167Z', KULIT)
+      + S('M42 88H80L84 118L73 108L66 126L58 110L50 124L38 114Z', '#3f6b45') + F('M45 113L47 121L50 112ZM60 109L62 117L65 108ZM71 107L74 114L76 106Z', '#f5efd6', .95)
+      + S('M44 50Q60 43 78 50L81 72Q81 82 79 90H43Q41 80 41 72Z', KULIT) + shade('M72 54Q80 70 76 90H66Q72 72 68 56Z', .2)
+      + L('M50 56Q56 63 52 72M70 56Q64 63 69 72M53 76Q60 80 67 76', TATO, 1.7) + L('M60 60V86', dark(KULIT, .3), .8, .6)
+      + L('M47 50L76 88', LEATHER, 3.4) + L('M75 50L46 88', LEATHER, 3.4) + E(61, 69, 3.2, 3.2, GOLD)
+      + S('M41 84H81V95H41Z', LEATHER) + E(61, 90, 6.5, 6.5, GOLD) + E(61, 90, 4, 4, dark(GOLD, .3)) + E(61, 90, 1.6, 1.6, light(GOLD, .4))
+      + lengan + cermin(lengan.replace(/<g[^>]*>/, ''))
+      + S('M54 40H66V50H54Z', KULIT)
+      + S('M74 27Q86 21 98 28Q91 31 95 38Q85 33 73 32Z', '#c0262c') + L('M80 28Q88 26 95 30', '#e0555a', .8, .8)
+      + E(47, 29, 3, 5, KULIT) + E(73, 29, 3, 5, KULIT)
+      + S('M47 28Q46 12 60 12T73 28Q73 42 66 46Q60 49 54 46Q47 42 47 28Z', KULIT) + shade('M68 20Q74 34 66 46L60 48Q70 40 68 28Z', .15)
+      + L('M52 15Q60 19 68 15M55 21Q60 24 65 21', TATO, 1.5)
+      + S('M46 25Q60 20 74 25L74 31Q60 26 46 31Z', '#c0262c') + L('M48 27Q60 23 72 27', '#e0555a', .8, .8)
+      + L('M51 30L58 32.5M69 30L62 32.5', '#2a1a12', 2) + L('M53 35Q56 33 58 35M62 35Q65 33 67 35', '#2a1a12', 1.5)
+      + S('M50 40Q60 49 70 40Q68 47 60 48Q52 47 50 40Z', '#4b1d20') + F('M52 41Q60 46 68 41L67 43.5Q60 47 53 43.5Z', '#f5efd6');
+  },
+  ksatria: () => {
+    const pundak = S('M26 56Q28 42 42 42Q54 44 52 60L46 68Q32 70 26 56Z', '#4d5360') + L('M30 54Q38 48 48 52', '#7a8190', 1.2, .8)
+      + E(38, 56, 5.5, 5.5, GOLD) + E(38, 56, 3, 3, dark(GOLD, .4)) + S('M32 46L36 34L42 45Z', '#6a7080') + S('M42 43L47 33L50 46Z', '#6a7080');
+    return cincin(60, 24, 21, GOLD, 9, 2.6)
+      + S('M34 62L110 14L118 20L112 28L40 74Z', '#aeb6c2') + L('M38 64L110 17', '#eef2f8', 1.4, .9) + L('M60 52L64 48M78 40L82 36M96 28L100 24', '#6d7482', 1.6)
+      + S('M30 50L22 124L28 116L32 142L42 120L50 144L56 116L56 50Z', '#a3242b') + L('M32 70L28 112M42 70L40 116', '#6e1218', 1.4, .8)
+      + S('M44 110L58 110L57 146L60 163L38 163L42 146Z', '#3c3f48') + S('M62 110L76 110L78 146L82 163L60 163L64 146Z', '#3c3f48')
+      + E(50, 132, 6, 5, '#4d5360') + E(70, 132, 6, 5, '#4d5360') + L('M40 160H58M62 160H80', GOLD, 1.4, .8)
+      + S('M38 52Q60 44 82 52L86 82L82 110H38L34 82Z', BESI) + shade('M70 56Q84 82 80 108H68Q76 84 70 58Z', .25)
+      + L('M60 54V108', '#2c2f37', 1.6) + L('M42 66Q60 74 78 66M40 82Q60 90 80 82', GOLD, 1.3, .9)
+      + E(46, 60, 1.3, 1.3, GOLD) + E(74, 60, 1.3, 1.3, GOLD) + E(44, 96, 1.3, 1.3, GOLD) + E(76, 96, 1.3, 1.3, GOLD)
+      + S('M38 98H82V109H38Z', LEATHER) + S('M54 99H66V108H54Z', GOLD)
+      + S('M46 49Q60 58 74 49L70 72L60 66L50 72Z', '#b32a30')
+      + S('M82 52Q96 58 96 80L92 100L82 100L85 78Z', '#3e434f') + E(89, 104, 6.5, 6.5, '#2f333c')
+      + L('M89 108Q85 118 91 128', GOLD, 1.3)
+      + S('M82 122Q87 113 92 122L94 133H80Z', '#c18a3a') + E(87, 135, 1.6, 1.6, '#6b4a20')
+      + S('M92 130Q97 122 102 130L103 140H90Z', '#a9702e') + E(96.5, 142, 1.6, 1.6, '#6b4a20')
+      + pundak + cermin(pundak.replace(/<g[^>]*>/, ''))
+      + S('M33 58Q22 62 24 80L30 80Q32 70 42 64Z', '#3e434f') + E(29, 70, 7, 7, '#2f333c')
+      + S('M27 52L33 49L45 75L39 78Z', GOLD) + L('M36 66L25 72', LEATHER, 3.4) + E(23, 73, 2.6, 2.6, GOLD)
+      + S('M46 22Q46 5 60 5T74 22L74 42Q74 50 66 52H54Q46 50 46 42Z', '#3a3e48') + L('M60 5V20', '#5a606e', 1.6)
+      + S('M47 17Q35 16 33 3Q45 5 51 12Z', '#d9cfb4') + S('M73 17Q85 16 87 3Q75 5 69 12Z', '#d9cfb4') + L('M38 8L44 10M81 8L76 10', '#a99f84', 1)
+      + S('M51 22Q60 18 69 22L69 46Q60 51 51 46Z', '#6c717e')
+      + E(55.5, 30, 3, 4, '#0b0b0e') + E(64.5, 30, 3, 4, '#0b0b0e') + E(55.5, 30.5, 1, 1.4, '#e04a3a') + E(64.5, 30.5, 1, 1.4, '#e04a3a')
+      + F('M60 34L57.5 40H62.5Z', '#0b0b0e') + L('M53 43H67M55 41V46M60 41V47M65 41V46', '#2c2f37', 1.1);
+  },
+  penyihir: () => {
+    const lengan = S('M47 50Q34 52 29 42L26 26L17 30L19 52Q26 68 46 66Z', '#6b2f78') + L('M19 52Q26 68 46 66', GOLD, 1.2, .8) + E(21, 26, 4.2, 4.5, '#e9cdbd');
+    return cincin(60, 18, 20, '#9aa0ac', 8, 2)
+      + S('M44 24Q38 48 47 72Q51 78 54 70Q49 48 52 30Z', '#2a1f30') + S('M76 24Q82 48 73 72Q69 78 66 70Q71 48 68 30Z', '#2a1f30')
+      + L('M44 40L50 44M43 52L50 56M44 64L51 68M76 40L70 44M77 52L70 56M76 64L69 68', '#4a3a52', 1)
+      + S('M48 82H72L94 160L82 167L60 158L38 167L26 160Z', '#6b2f78') + shade('M64 86L86 160L82 167L62 158Z', .25)
+      + L('M36 150Q60 160 84 150M33 138Q60 148 87 138', '#3f1a4b', 1.4, .8)
+      + S('M53 90H67L72 154L60 160L48 154Z', '#8a5a3c') + L('M53 104H67M51 122H69M50 140H70', '#c9a24a', 1.4) + L('M60 92V158', '#6e4328', 1)
+      + S('M46 47Q60 42 74 47L72 62Q77 72 71 82H49Q43 72 48 62Z', '#5a2a6b') + L('M60 52V80', '#c9a24a', 1.2) + L('M55 56L65 60M65 56L55 60M55 65L65 69M65 65L55 69M55 74L65 78M65 74L55 78', '#c9a24a', .9)
+      + E(60, 51, 2.2, 2.2, '#c9a24a') + S('M40 44Q60 36 80 44L84 52L72 50Q60 47 48 50L36 52Z', '#1e1a24')
+      + F('M38 52L34 60L41 54ZM46 51L43 60L50 53ZM74 53L77 60L72 51ZM82 53L86 59L80 50Z', '#1e1a24')
+      + lengan
+      + S('M73 50Q88 54 97 66L110 78L102 86L88 82Q78 76 72 64Z', '#6b2f78') + L('M97 66L110 78', GOLD, 1.2, .8) + E(106, 79, 4.2, 4.5, '#e9cdbd')
+      + S('M106 74Q96 58 110 44Q107 57 118 52Q114 66 106 74Z', '#7a3fc4') + F('M108 70Q102 60 111 52Q110 60 115 58Q113 66 108 70Z', '#c79bff') + F('M109 68Q106 62 111 58Q111 64 109 68Z', '#fff')
+      + L('M21 30Q19 50 22 64', GOLD, 1.2)
+      + S('M14 66Q21 60 28 66L26 79Q21 83 16 79Z', '#c18a3a') + S('M16 66Q21 61 26 66Z', dark('#c18a3a', .25)) + E(21, 83, 1.6, 1.6, '#6b4a20')
+      + L('M20 62Q8 52 19 44Q30 36 18 26', '#b48ae0', 2, .55) + L('M24 60Q34 50 26 42', '#b48ae0', 1.4, .45)
+      + E(40, 28, 0, 0, '#000') + S('M51 28L41 24L49 35Z', '#e9cdbd') + S('M69 28L79 24L71 35Z', '#e9cdbd')
+      + S('M50 24Q50 12 60 12T70 24Q70 38 64 43Q60 45 56 43Q50 38 50 24Z', '#e9cdbd') + shade('M66 20Q70 34 64 43L60 45Q67 36 66 26Z', .12)
+      + S('M47 22Q47 7 60 7T73 22L70 27Q60 20 50 27Z', '#2a1f30')
+      + S('M49 21Q60 16 71 21L71 25.5Q60 21 49 25.5Z', '#2c2233') + S('M60 16.5L63.6 21L60 25.5L56.4 21Z', '#b565e8') + L('M58.4 19.5L60 21', '#fff', .8)
+      + S('M49 20Q42 19 40 10Q48 12 51 17Z', '#d9cfb4') + S('M71 20Q78 19 80 10Q72 12 69 17Z', '#d9cfb4')
+      + L('M53 30Q55.5 32 58 30M62 30Q64.5 32 67 30', '#2a1a2a', 1.5) + L('M52 29L50 28.4M68 29L70 28.4', '#2a1a2a', 1) + L('M53 26.5Q55.5 25.5 58 26.5M62 26.5Q64.5 25.5 67 26.5', '#2a1f30', 1.2)
+      + E(60, 37, 3.4, 1.5, '#8a2f55') + E(60, 36.4, 2.6, .6, '#c4577f', .8);
+  },
+  dukun: () => {
+    const lengan = S('M50 68L35 78L30 98L41 101L52 86Z', '#c9762a') + L('M36 84L47 90', '#a83224', 2) + E(32, 98, 5.5, 5.5, '#7ba05a') + L('M28 96L37 98M28 101L37 103', '#e6d9b8', 1.2);
+    return L('M26 26V167', dark('#7a5232', .2), 4.4) + L('M26 26V167', '#a7743f', 1.8)
+      + duri(26, 20, 11, 8, '#8a909c', 8) + L('M15 20a11 11 0 1 0 22 0a11 11 0 1 0-22 0', '#8a909c', 3.2) + L('M26 9V31M15 20H37M18 12L34 28M34 12L18 28', '#6d7482', 1.4) + E(26, 20, 4, 4, '#b8bfcc') + E(26, 20, 1.6, 1.6, '#4d5360')
+      + L('M20 36V50M34 34V44', '#7a5232', 1) + L('M20 50L18 62M34 44L36 58', TULANG, 3.2) + E(18, 63, 2.6, 2.2, TULANG) + E(36, 59, 2.6, 2.2, TULANG) + E(20, 36, 1.8, 1.8, TULANG) + E(34, 34, 1.8, 1.8, TULANG)
+      + S('M48 62Q70 56 94 64L106 112L110 162L38 166L44 112Z', '#c9762a') + shade('M82 66L106 112L110 162L90 164L92 112Z', .22)
+      + L('M44 116L52 106L60 116L68 106L76 116L84 106L92 116L100 106', '#a83224', 3.2) + L('M40 150L48 142L56 150L64 142L72 150L80 142L88 150L96 142L104 150', '#a83224', 3.2) + L('M43 132L52 124L61 132L70 124L79 132L88 124L97 132', '#e0a040', 1.6)
+      + S('M82 126L96 124L98 140L84 142Z', '#8a3a2a') + L('M84 130L96 128M84 136L97 134', '#d9c69a', 1) + L('M66 154L70 160M80 156L83 162', '#6e4328', 1.4)
+      + L('M46 108Q72 118 100 108', '#d9c69a', 4.4) + L('M46 108Q72 118 100 108', '#a89a78', 1, .7) + L('M70 114Q68 128 74 140', '#d9c69a', 2.2) + E(74, 142, 2, 3, '#d9c69a')
+      + S('M50 48Q50 26 70 26T92 48L96 68Q70 76 46 68Z', '#5a4630') + shade('M80 34Q94 48 94 66L84 70Z', .22)
+      + lengan
+      + S('M92 66Q108 74 112 94L105 98Q99 86 90 80Z', '#c9762a') + L('M98 78L106 84', '#a83224', 2) + E(108, 99, 5.5, 5.5, '#7ba05a') + L('M104 97L113 99M104 102L113 104', '#e6d9b8', 1.2)
+      + S('M55 40Q42 40 40 25Q38 20 42 15Q51 22 58 33Z', '#d9cfb4') + S('M85 40Q98 40 100 25Q102 20 98 15Q89 22 82 33Z', '#d9cfb4') + L('M44 22L50 26M45 29L52 32M96 22L90 26M95 29L88 32', '#a99f84', 1.2)
+      + S('M54 44Q54 26 70 26T86 44Q88 54 81 59L79 68H61L59 59Q54 54 54 44Z', TULANG) + shade('M78 32Q88 44 81 59L79 68H72Q78 52 76 36Z', .2)
+      + L('M66 28L64 36L68 40M76 30L74 34', '#a89a78', .9)
+      + E(63, 46, 5, 5.5, '#1a1210') + E(77, 46, 5, 5.5, '#1a1210') + E(63, 46.5, 2.4, 3, '#ffc531') + E(77, 46.5, 2.4, 3, '#ffc531') + E(63, 46.5, 1, 1.4, '#fff8e0') + E(77, 46.5, 1, 1.4, '#fff8e0')
+      + F('M70 51L66.5 59H73.5Z', '#3a2e22') + L('M62 65H78', '#5c4a36', 1.2) + L('M64.5 62V68M70 62V69M75.5 62V68', '#5c4a36', 1.1)
+      + L('M52 76Q70 88 90 76', '#6a4a2a', 1.8) + F('M58 80L56 90L61 82ZM66 84L65 95L70 85ZM75 85L76 96L80 84ZM84 82L87 91L88 80Z', TULANG);
+  },
+};
+
 function semua() {
   const A = [], add = (name, body, box = '0 -4 120 222', w = 360, h = 666) => A.push({ name, body, box, w, h });
   SKIN.forEach((s, i) => { add('kaki-' + i, () => hero.kaki(s)); add('kepala-' + i, () => hero.kepala(s)); add('kedip-' + i, () => hero.kedip(s)); add('tangan-' + i, () => hero.tangan(s)); });
@@ -175,6 +281,7 @@ function semua() {
   add('ranselbelakang', hero.ranselBelakang); add('ranseldepan', hero.ranselDepan); add('selempang', hero.selempang);
   hero.senjata.forEach((f, i) => add('senjata-' + i, f));
   [0, 1, 2].forEach(k => add('goblin-' + k, () => goblin(k), '0 0 132 140', 396, 420));
+  for (const n of ['petarung', 'ksatria', 'penyihir', 'dukun']) add(n, mini[n], '0 0 120 170', 360, 510);
   for (const [k, v] of Object.entries(naga)) add('naga-' + k.toLowerCase(), () => v, '0 0 160 150', 640, 600);
   return A;
 }
@@ -183,7 +290,8 @@ function semua() {
   const browser = await chromium.launch(), page = await browser.newPage();
   // naga memakai gradasi yang dibuat saat modul dimuat, jadi definisinya disimpan sekali
   const fixedDefs = defs;
-  for (const a of semua()) {
+  const only = process.argv[2] && process.argv[2].split(',');
+  for (const a of semua().filter(a => !only || only.includes(a.name.split('-')[0]))) {
     defs = '';
     const body = a.body();
     await page.setViewportSize({ width: a.w, height: a.h });

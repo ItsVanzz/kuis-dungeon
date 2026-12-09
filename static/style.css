@@ -53,6 +53,7 @@ tr.you { background:var(--line); }
 .rig.orang { aspect-ratio:120/222; height:100%; }
 .rig.goblin { aspect-ratio:132/140; width:100%; }
 .rig.naga { aspect-ratio:160/150; width:100%; }
+.rig.mini { aspect-ratio:120/170; height:148px; max-width:100%; }
 /* kepala saja: perbesar lapisan, potong sisanya */
 .rig.orang.kepala { aspect-ratio:52/56; height:100%; margin:0 auto; overflow:hidden; }
 .rig.orang.kepala img { width:230.8%; height:396.4%; left:-65.4%; top:-7.1%; }
@@ -103,9 +104,10 @@ tr.you { background:var(--line); }
 progress { width:100%; height:8px; accent-color:var(--accent); }
 .grid { display:grid; grid-template-columns:repeat(7,1fr); max-width:420px; margin:12px auto; gap:2px; }
 .grid button { aspect-ratio:1; min-height:0; min-width:0; padding:0; border:0; border-radius:4px; background:var(--panel); }
-.grid button.wall { background:var(--edge); box-shadow:inset 0 -6px #var(--shade); opacity:1; }
+.grid button.wall { background:var(--edge); box-shadow:inset 0 -6px var(--shade); opacity:1; }
 .grid .rig { pointer-events:none; }
 .grid .rig.goblin { width:100%; }
+.grid .rig.mini { height:100%; }
 .foehp { text-align:right; }
 .foehp progress { width:120px; margin-left:8px; accent-color:var(--bad); }
 
@@ -207,3 +209,7 @@ body.dash main { max-width:1100px; }
   .podium .sc { font-size:12px; }
   .podium .s1 .block { height:150px; } .podium .s2 .block { height:128px; } .podium .s3 .block { height:110px; }
 }
+
+.verdict .penalty { margin:4px 6px; padding:8px 14px; border-radius:10px; border:2px solid var(--edge); background:var(--panel); color:var(--ink); font:inherit; font-weight:700; cursor:pointer; }
+.verdict .penalty:disabled { opacity:.5; }
+.neg, .podium .sc.neg, .pcard .sc.neg { color:var(--bad); font-weight:700; } /* skor minus, warna dari token tema */

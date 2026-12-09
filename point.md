@@ -226,3 +226,92 @@ Alur pemain: masuk room (kode dan nama) dulu, baru masuk ruang kostum, lalu teka
 - Gambar/diagram di dalam PDF tidak ikut terambil (hanya teks). DOCX masih bisa membawa gambar.
 - Dependensi: Dockerfile ditambah poppler-utils; pasang-ocr.sh ikut mengunduh paket poppler ke folder opt (lokal). Bila poppler sudah terpasang di sistem, tidak perlu apa-apa.
 - Uji: PDF berteks 3 soal terbaca 3/3 soal, PDF scan 3/3 lewat OCR, 19 MB dan 21 MB diterima server (ditolak isi bukan PDF, bukan karena ukuran). Belum diuji: PDF dua kolom, PDF 20 MB asli, kecepatan OCR di Celeron N4020.
+
+
+## Point 42 — Pilih hukuman saat salah: nyawa atau skor
+- Dasar: zip 1c41a363 (berakhir di Point 41, tanpa bos kecil). Jawaban salah atau waktu habis = monster menyerang; pemain memilih "Kurangi nyawa" (-1 nyawa) atau "Kurangi skor" (-100, minimal 0, nyawa tetap).
+- Nilai (persen benar) tidak berubah, hanya skor yang bergeser. CSV dan peringkat memakai skor setelah hukuman.
+- Server: `grade()` menandai `pending`, endpoint baru `/api/penalty {token, mode: nyawa|skor}`, `settle()` menerapkan. Lanjut tanpa memilih (reload, /api/next) = nyawa berkurang.
+- Pengurang skor: `PENALTY_SCORE = 100` di server.py; belum ada pengaturan admin. UI: play.js `choosePenalty()`, gaya `.penalty` di style.css.
+- Tidak disentuh: tembok (`#var(--shade)` masih salah ketik di tree ini), bos kecil (tidak ada di zip ini).
+
+## Point 43 — Nama monster bahasa Inggris, nuansa seram
+- Nama tampil di pertarungan (play.js) diganti: Goblin pentung → Goblin Skullcrusher, Goblin ketapel → Goblin Sharpshooter, Goblin tameng → Goblin Ironwall, Naga api → Inferno Dragon (mengikuti gaya penamaan di screenshot user). Teks peta, hasil bos, aria-label (art.js), dan README ikut diganti.
+- Bos kecil (Crimson Blademaster, Doomhorn Knight, Hexsmoke Witch, Skullcaller Shaman) tidak ada di zip dasar 1c41a363, jadi belum ada.
+- Hanya teks; gambar monster tidak diubah.
+
+## Catatan gabungan (Point 44-47)
+- Dasar: kuis-dungeon_1.zip (sudah ada Point 42 hukuman nyawa/skor dan Point 43 nama Inggris). Bagian bos kecil dari sesi lain ditambahkan ke sini tanpa mengubah fitur hukuman, nama, server.py, atau test.py. Penomoran point bos kecil digeser jadi 44-47. Di duel bos kecil, jawaban salah tetap memunculkan pilihan hukuman lalu duel lanjut ke soal berikutnya.
+
+## Point 44 — Empat bos kecil per lantai
+- Permintaan: empat tokoh dari gambar referensi (petarung, ksatria bertanduk, penyihir, dukun tengkorak) jadi musuh. Pilihan user: opsi 1 = tiap lantai punya satu bos kecil, dua monster lain tetap goblin, Naga api tetap bos terakhir. Ikat mata diganti ikat kepala (petarung dan penyihir).
+- Gambar dibuat orisinal (bukan salinan referensi), vektor lalu PNG 360x510 (kanvas 120x170): asset/monster/bos-kecil/{petarung,ksatria,penyihir,dukun}.png. Kode gambar ada di alat/buat_aset.js (objek `mini`). Bisa render sebagian saja: `node alat/buat_aset.js petarung,ksatria`.
+- Urutan tetap, bergilir menurut nomor lantai: lantai 1 Pendekar ikat kepala, 2 Ksatria bertanduk, 3 Penyihir dupa, 4 Dukun tengkorak, lalu ulang. User belum menjawab soal urutan acak, jadi dipakai tetap.
+- Bos kecil = monster nomor terakhir tiap lantai (lantai terakhir yang kurang dari 3 soal tetap punya satu). HP 1 soal, sama seperti goblin. Di peta ia dikunci: baru bisa dilawan setelah monster lain di lantai itu kalah ("Kalahkan monster lain dulu"); tombol Datangi monster melewatinya sampai terakhir.
+- Berkas berubah: static/art.js (MINI, foeName, monster), static/play.js (lastSpot, sprite, kunci bos kecil), static/style.css (.rig.mini), alat/buat_aset.js.
+- Uji: test.py lulus; uji browser 8 soal berurutan: Goblin, Goblin, Pendekar, Goblin, Ksatria, Naga api. Belum dicoba lantai ke-3 dan ke-4 (Penyihir, Dukun) di game, hanya gambarnya yang dicek. Belum dicoba di HP asli.
+- Dilewati: tidak ada animasi khusus (api penyihir, asap dupa) dan tidak ada suara. README bagian "Mengganti gambar" belum disebut ukuran bos kecil, ditambahkan di point ini: bos kecil 360x510.
+- Masih tertunda dari sebelumnya: push GitHub, tag v1.0.0, hosting Railway, tes OCR di Celeron.
+
+
+## Point 45 — Aturan kerja: tangkapan layar tiap perubahan
+- Permintaan user: setiap ada perubahan tampilan/game, sertakan screenshot hasilnya (ss) di balasan.
+- Cara: jalankan server + Playwright dalam satu perintah (server mati setelah panggilan selesai), tangkap layar, gabung dengan PIL, lalu tampilkan lewat present_files.
+- ss pertama: ss-duel-bos-kecil.png dan ss-peta-bos-kecil.png. Uji 15 soal lancar: Goblin, Goblin, Pendekar | Goblin, Goblin, Ksatria | Goblin, Goblin, Penyihir | Goblin, Goblin, Dukun | Naga api. Keempat bos kecil sudah terbukti muncul di game.
+
+## Point 46 — Goblin per lantai mengikuti jumlah soal, bos kecil 2 soal
+- Aturan user: 20-25 soal maksimal 4 goblin per lantai, 30 ke atas maksimal 5. Angka yang tidak disebut user, diasumsikan: di bawah 20 soal = 2 goblin, 26-29 soal = 4 goblin (aturan 20-25 diteruskan sampai 29). Bos kecil sekarang 2 soal dan baru bisa dilawan setelah semua goblin di lantai itu kalah (kunci dari Point 42 tetap).
+- Rencana lantai: fungsi plan(total, boss) di static/play.js. Satu lantai = G goblin + bos kecil, jadi soal per lantai = G + 2 (4 / 6 / 7). Lantai sisa: n soal = (n-2) goblin + bos kecil; bila sisa tepat 1 soal, lantai itu hanya 1 goblin. Naga api tetap 3 soal di lantai terakhir.
+- Bos kecil 2 soal: duel berlanjut tanpa kembali ke peta, bar HP 2 bagian, turun 1 tiap jawaban benar. Setelah 2 soal bos kecil selesai (hilang dari peta) walau ada jawaban salah, sama seperti Naga api. Muat ulang di tengah duel bos kecil: bar HP mulai lagi dari 2/2 tapi soal tetap lanjut yang tersisa.
+- Peta: sekarang 6 tempat monster (angka 1-6, angka terakhir = bos kecil). Tiga peta diubah dan dicek otomatis: tiap monster terjangkau walau monster lain masih hidup (tiga dinding dibuka karena ada yang terkurung).
+- Contoh hasil: 8 soal = 3 lantai (GG+bos | G | naga). 24 soal = 5 lantai. 35 soal = 6 lantai (lantai ke-5 hanya GG+Pendekar). 40 soal = 7 lantai (5 lantai penuh 5 goblin + bos kecil, lantai ke-6 hanya bos kecil karena sisa 2 soal, lantai ke-7 Naga api; dihitung, belum diuji langsung).
+- Uji browser: 8 soal GGPPGNNN; 24 soal GGGGPP GGGGKK GGGGYY GDD NNN; 35 soal GGGGGPP GGGGGKK GGGGGYY GGGGGDD GGPP NNN. test.py lulus. Screenshot: ss-lantai-goblin-bos2soal.png.
+- Belum: uji di HP asli; kunci bos kecil belum ada tanda gembok di peta (ditawarkan, belum disetujui).
+
+## Point 47 — Aturan di bawah 20 soal (nama Inggris sudah ada di Point 43)
+- Di bawah 20 soal: 3 goblin per lantai dan bos kecil HP 1 (1 soal), bukan lagi 2 goblin. Mulai 20 soal: 4 goblin (20-29) atau 5 goblin (30+), bos kecil 2 soal. Fungsi: miniSoal() dan plan() di static/play.js; plan sekarang mengembalikan {e, mini} per lantai.
+- Lantai sisa di bawah 20 soal: (n-1) goblin + bos kecil; sisa 1 soal = bos kecil saja. Contoh: 8 soal = GGGP | K | naga (3 lantai); 19 soal = GGGP GGGK GGGY GGGD | naga (5 lantai).
+- Nama monster (semua) kini Inggris, di static/art.js (GOBLIN, MINI, NAGA): Goblin Skullcrusher / Goblin Sharpshooter / Goblin Ironwall; bos kecil Crimson Blademaster (petarung), Doomhorn Knight (ksatria), Hexsmoke Witch (penyihir), Skullcaller Shaman (dukun); bos akhir Inferno Dragon. Teks "menunggu / dikalahkan" memakai nama Inggris itu.
+- Uji: 8 soal GGGPKNNN, 19 soal GGGPGGGKGGGYGGGDNNN, test.py lulus. Screenshot: ss-nama-monster-inggris.png.
+- Catatan: nama monster belum di tempat lain selain game (admin/dashboard tidak memakainya).
+
+## Point 48 — HP bos kecil selalu 1
+- Permintaan user: HP bos kecil hanya satu, berlaku untuk semua jumlah soal. miniSoal() di static/play.js sekarang selalu 1 (menggantikan aturan 2 soal untuk 20 soal ke atas di Point 46-47). Jumlah goblin per lantai tidak berubah: <20 soal 3, 20-29 soal 4, 30+ soal 5. Satu lantai = goblin + 1 bos kecil.
+- Duel bos kecil sekarang 1 soal, selesai lalu kembali ke peta (logika lanjut-2-soal tetap ada di kode tapi tidak terpakai).
+- Uji: 8 soal GGGPKNNN (3 lantai); 24 soal GGGGP GGGGK GGGGY GGGGD P NNN (6 lantai, lantai ke-5 hanya bos kecil karena sisa 1 soal). test.py lulus.
+
+
+## Point 49 — Perbaikan ketikan CSS tembok
+- static/style.css baris 107: `inset 0 -6px #var(--shade)` (salah ketik, bayangan tembok tidak pernah tampil) diperbaiki jadi `var(--shade)`. Hanya tembok peta yang berubah tampilannya (ada garis bayangan di bawah). Bug ini tercatat sejak Point 42.
+- Zip 7b230c diperiksa: isi kode sama dengan hasil gabungan bos kecil; test.py lulus; game 8 dan 24 soal jalan di layar 390 dan 1280 piksel tanpa error. git fsck bersih. Tidak ditemukan kerusakan lain; user belum menyebut bagian mana yang rusak.
+
+## Point 50 — Peta dan monster diacak per lantai
+- Permintaan user: tiap stage (lantai) monster dan petanya diacak, beda-beda.
+- static/play.js: 6 peta dasar (3 lama + 3 baru: D, E, F), tiap lantai juga dicerminkan acak (kiri-kanan / atas-bawah). Peta dua lantai berurutan tidak pernah sama. Bos kecil diacak per "kantong" 4 tokoh (tidak ada yang kembali sebelum keempatnya keluar, dan tidak sama dua lantai berurutan). Jenis goblin (Skullcrusher / Sharpshooter / Ironwall) diacak per tempat monster.
+- Benih acak = token pemain (rngFor, urutan, layout di play.js). Jadi tetap sama untuk satu pemain walau halaman dimuat ulang atau ganti perangkat dengan token sama; tiap pemain beda satu sama lain. Belum ada benih per room (semua pemain satu room mendapat susunan sama) — bisa ditambah bila perlu adil.
+- Peta baru dicek otomatis: semua monster terjangkau walau monster lain masih hidup (tiga peta baru dan satu dinding peta D/E dibuka karena ada monster terkurung).
+- test.py disesuaikan: jumlah peta 6 (sebelumnya 3) dan keterjangkauan dicek untuk monster 1-6 (sebelumnya 1-3). Hanya dua baris yang berubah. Lulus.
+- Uji browser 24 soal: bos kecil Crimson > Skullcaller > Hexsmoke > Doomhorn > Crimson, peta 6 lantai semuanya berbeda dan tidak ada dua lantai berurutan sama, muat ulang di lantai 3 menghasilkan peta yang sama. Screenshot: ss-acak-peta-monster.png.
+- Belum diuji: HP asli.
+
+
+## Point 51 — Soal dan peta acak per murid (sudah ada, dibuktikan)
+- Permintaan user: peta dan soal tiap murid acak. Tidak ada kode baru: urutan soal dan urutan pilihan jawaban sudah diacak per murid oleh server (join() mengacak `order`, next_question() mengacak pilihan) selama kotak "Acak urutan soal dan jawaban saat room dibuat" di admin dicentang (bawaan: dicentang). Peta, bos kecil, dan jenis goblin diacak per murid lewat token (Point 50).
+- Uji 3 murid satu room, 10 soal: urutan soal Budi 6,1,5,9 | Sari 4,5,9,3 | Andi 4,6,7,3; urutan pilihan soal pertama juga beda; ketiga susunan peta lantai 1 berbeda. Screenshot: ss-acak-per-murid.png.
+- Catatan: bila admin mematikan kotak acak, soal dan pilihan berurutan sama untuk semua murid (peta tetap diacak). Nilai tidak terpengaruh (jawaban benar diperiksa di server memakai urutan asli).
+
+## Point 52 — Tombol hukuman terbaca di tema gelap/senja
+- Bug: `.verdict .penalty` di static/style.css (baris 213) memakai `background:var(--card, #fff)` dan `color:inherit`. Variabel `--card` tidak ada di tema mana pun (tema memakai `--panel`), jadi latar tombol selalu putih; di tema gelap dan senja teks mengikuti warna terang, hasilnya putih di atas putih sehingga "Kurangi nyawa / Kurangi skor" nyaris tak terbaca.
+- Perbaikan: `background:var(--panel); color:var(--ink);`. Hanya dua nilai di satu baris; tema terang tampil sama seperti sebelumnya.
+- Uji: tiga tema (terang, gelap, senja) sebelum dan sesudah; test.py lulus. Screenshot: ss-tombol-hukuman-diperbaiki.png.
+- Catatan: tombol "Kurangi skor" memakai kelas yang sama, ikut terperbaiki.
+
+## Point 53 — Skor boleh minus
+- Permintaan user: kalau skor 0 lalu salah dan memilih "Kurangi skor", skor jadi minus (sebelumnya berhenti di 0). `settle()` di server.py: `max(0, ...)` dihapus, skor = skor - `PENALTY_SCORE`. Nilai (persen benar) tidak berubah.
+- Tampilan: "Skor -100" di HUD pemain; peringkat, dashboard, hasil, dan CSV ikut menampilkan angka minus apa adanya (diurutkan menurun, minus di bawah).
+- Uji: test.py ditambah satu pemain baru (skor 0, salah, hukuman skor, skor -100, nyawa 3); lulus. Screenshot: ss-skor-minus-*.png (HP dan desktop).
+
+## Point 54 — Skor minus merah di semua tema
+- Permintaan user: terapkan skor minus dan sesuaikan di semua tema. Skor di bawah 0 sekarang berwarna merah tebal memakai token `--bad` (terang `#b3261e`, gelap/senja `#ff8a80`), jadi kontras terjaga di ketiga tema. Kelas `.neg` di static/style.css (juga untuk `.podium .sc` dan `.pcard .sc` yang punya warna sendiri).
+- Dipasang di tiga tempat: HUD pemain (play.js), dashboard (dashboard.js), podium/hasil (hasil.js).
+- Uji: tiga tema x HP/desktop (pilih hukuman, skor -100) dan dashboard di tiga tema; tanpa error JS; test.py lulus. Screenshot: ss-tema-*.png. Podium/hasil dengan skor minus belum difoto.

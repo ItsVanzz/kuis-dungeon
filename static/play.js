@@ -38,41 +38,97 @@ function hud(me) {
     $(id).setAttribute('aria-label', `Nyawa ${me.lives}`);
   }
   $('score').textContent = `Skor ${me.score}`;
+  $('score').classList.toggle('neg', me.score < 0);
   // level hanya tampilan: naik tiap 3 jawaban benar
   $('level').textContent = `Lv ${1 + Math.floor(me.right / 3)}`;
   $('exp').value = me.right % 3;
 }
 
-// Peta 7x7: # tembok, S awal, 1-3 tempat monster. Satu lantai = maksimal 3 soal.
+// Peta 7x7: # tembok, S awal, 1-6 tempat monster (lantai kecil memakai angka pertama saja; angka terakhir = bos kecil).
 const MAPS = [
-  ['S..#..1', '.#...#.', '.#.#.#.', '...#...', '#.##.#.', '..2..#.', '.##...3'],
-  ['1..#..2', '.#.#.#.', '.#...#.', '...S...', '.##.##.', '.#...#.', '...#..3'],
-  ['..1....', '.####.#', '.#2...#', '.#.##..', '...#..#', '##...#3', 'S..#...'],
+  ['S..#..1', '.#.#.#.', '.#2..#.', '.......', '#.##.#4', '3.5..#.', '.##...6'],
+  ['1..#..2', '.#.#.#.', '.#...#.', '..3S.4.', '.##.##.', '.#...#.', '5..#..6'],
+  ['..1....', '.####.#', '.#2...#', '.#.##..', '.3.#4..', '.#....5', 'S..#..6'],
+  ['S..#...', '.#.#.#1', '.#...#.', '2..#..3', '.#.#...', '.#4...5', '...#..6'],
+  ['1..S..2', '.#...#.', '...3...', '.#...#.', '4.....5', '.##.##.', '6......'],
+  ['S......', '.####.#', '.1.2..3', '.#.#.#.', '.4.#.5.', '.#...#.', '6.#....'],
 ];
+
+// Acak tetap per pemain (benih = token, jadi tidak berubah saat halaman dimuat ulang).
+// Tiap lantai beda peta (juga dicerminkan), beda bos kecil, dan goblin berbeda-beda.
+function rngFor(str) {
+  let h = 2166136261;
+  for (const c of str) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return () => { h += 0x6D2B79F5; let t = Math.imul(h ^ h >>> 15, 1 | h); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+const seed = () => token || 'tamu';
+// n pilihan diurutkan acak per "kantong"; dua lantai berurutan tidak pernah sama
+function urutan(n, panjang, kunci) {
+  const r = rngFor(seed() + kunci), hasil = [];
+  while (hasil.length < panjang) {
+    const bag = [...Array(n).keys()];
+    for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; }
+    if (bag[0] === hasil.at(-1)) bag.push(bag.shift());
+    hasil.push(...bag);
+  }
+  return hasil.slice(0, panjang);
+}
+let look = { maps: [], minis: [] };
+function layout(base, f) {
+  let rows = MAPS[base];
+  const o = Math.floor(rngFor(seed() + 'o' + f)() * 4);
+  if (o & 1) rows = rows.map(r => [...r].reverse().join(''));
+  if (o & 2) rows = [...rows].reverse();
+  return rows.join('');
+}
 let me, floor = -1, cells, pos, foes, beaten = [], target, walking;
+let floorStart = 0, floorSize = 0, miniSpot = 0, fightKind, fightDone = 0, miniHits = 0;
+const isMini = k => typeof k === 'string' && k !== 'boss';
+
+// Rencana lantai dari jumlah soal. Tiap monster = jumlah soalnya (goblin 1, bos kecil 1).
+// Goblin per lantai: di bawah 20 soal 3, 20-29 soal 4, 30 ke atas 5. Bos kecil (HP 1) selalu terakhir di lantainya.
+const miniSoal = () => 1;
+function plan(total, boss) {
+  const m = miniSoal(total), goblins = total >= 30 ? 5 : total >= 20 ? 4 : 3, per = goblins + m, floors = [];
+  for (let left = total - boss; left > 0; left -= per) {
+    const n = Math.min(per, left);
+    floors.push(n < m ? { e: [1], mini: false } : { e: [...Array(n - m).fill(1), m], mini: true });
+  }
+  return floors;
+}
+const sum = a => a.reduce((x, y) => x + y, 0);
 
 // bossSize soal terakhir melawan bos; sisanya monster biasa
 const bossTurn = () => me.answered >= me.total - me.bossSize;
-function sprite(spot) { return bossTurn() ? 'boss' : (floor + spot) % 3; }
+function sprite(spot) { return bossTurn() ? 'boss' : spot === miniSpot ? 'm' + look.minis[floor] : Math.floor(rngFor(seed() + 'g' + floor + '-' + spot)() * 3); }
 
 function explore(state) {
   clearInterval(ticker);
   me = state;
   if (me.done) return finish(me);
-  const normal = me.total - me.bossSize, bossFloor = Math.ceil(normal / 3);
-  const now = bossTurn() ? bossFloor : Math.floor(me.answered / 3);
-  const map = MAPS[now % MAPS.length].join('');
-  const size = bossTurn() ? 1 : Math.min(3, normal - now * 3);
+  const floors = plan(me.total, me.bossSize), bossFloor = floors.length;
+  let now = 0, start = 0;
+  if (bossTurn()) now = bossFloor;
+  else while (start + sum(floors[now].e) <= me.answered) start += sum(floors[now++].e);
+  const entries = bossTurn() ? [1] : floors[now].e;
+  look = { maps: urutan(MAPS.length, bossFloor + 1, 'm'), minis: urutan(MINI.length, bossFloor + 1, 'k') };
+  const map = layout(look.maps[now], now);
+  const size = entries.length;
+  floorStart = start; floorSize = size;
+  miniSpot = !bossTurn() && floors[now].mini ? size : 0;
+  // monster yang sudah tuntas di lantai ini (bos kecil yang baru setengah tetap berdiri)
+  let done = 0;
+  for (let used = 0; !bossTurn() && used + entries[done] <= me.answered - start; done++) used += entries[done];
   if (now !== floor) { floor = now; beaten = []; pos = Math.max(0, map.indexOf('S')); }
   // setelah muat ulang halaman, tandai monster pertama sebagai sudah dikalahkan
   if (bossTurn()) beaten = []; // bos tetap di peta sampai semua soalnya dijawab
-  else if (beaten.length !== me.answered % 3) beaten = [1, 2, 3].slice(0, me.answered % 3);
-  foes = new Map([1, 2, 3].slice(0, size).filter(n => !beaten.includes(n)).map(n => [map.indexOf(String(n)), n]));
+  else if (beaten.length !== done) beaten = [1, 2, 3, 4, 5, 6].slice(0, done);
+  foes = new Map([1, 2, 3, 4, 5, 6].slice(0, size).filter(n => !beaten.includes(n)).map(n => [map.indexOf(String(n)), n]));
   walking = false;
   show('map');
   hud(me);
   $('floor').textContent = `Lantai ${floor + 1}/${bossFloor + 1}`;
-  $('maptext').textContent = bossTurn() ? `Naga api menunggu. Kalahkan dengan ${me.bossSize} jawaban benar` : `${foes.size} monster di lantai ini`;
+  $('maptext').textContent = bossTurn() ? `${NAGA} menunggu. Kalahkan dengan ${me.bossSize} jawaban benar` : `${foes.size} monster di lantai ini`;
   cells = [...map].map((ch, i) => {
     const b = el('button');
     b.type = 'button';
@@ -116,7 +172,11 @@ function walk(route) {
   walking = true;
   const step = () => {
     const to = route.shift();
-    if (foes.has(to)) { target = foes.get(to); return battle(); }
+    if (foes.has(to)) {
+      // bos kecil dilawan paling akhir di lantainya
+      if (foes.get(to) === miniSpot && foes.size > 1) { walking = false; $('maptext').textContent = 'Kalahkan monster lain dulu'; return; }
+      target = foes.get(to); return battle();
+    }
     pos = to;
     draw();
     if (route.length) setTimeout(step, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 120); else walking = false;
@@ -131,7 +191,7 @@ async function enter() {
   } catch (err) { failed(err, enter); }
 }
 
-$('hunt').onclick = () => walk(path(i => foes.has(i)));
+$('hunt').onclick = () => walk(path(i => foes.has(i) && (foes.get(i) !== miniSpot || foes.size === 1)));
 addEventListener('keydown', e => {
   const d = { ArrowUp: -7, ArrowDown: 7, ArrowLeft: -1, ArrowRight: 1 }[e.key];
   if (!d || $('map').hidden) return;
@@ -163,9 +223,12 @@ async function battle() {
     const kind = sprite(target);
     $('foe').innerHTML = monster(kind);
     $('foe').classList.toggle('boss', kind === 'boss');
-    $('foename').textContent = kind === 'boss' ? 'Naga api' : ['Goblin pentung', 'Goblin ketapel', 'Goblin tameng'][kind];
-    $('foehp').max = kind === 'boss' ? me.bossSize : 1;
-    $('foehp').value = kind === 'boss' ? me.bossSize - me.bossHits : 1;
+    $('foename').textContent = foeName(kind);
+    fightKind = kind;
+    const mini = isMini(kind);
+    if (mini) { fightDone = Math.min(miniSoal(me.total), Math.max(0, me.answered - floorStart - (floorSize - 1))); if (!fightDone) miniHits = 0; }
+    $('foehp').max = kind === 'boss' ? me.bossSize : mini ? miniSoal(me.total) : 1;
+    $('foehp').value = kind === 'boss' ? me.bossSize - me.bossHits : mini ? miniSoal(me.total) - miniHits : 1;
     $('stage').className = 'stage';
     $('verdict').textContent = '';
     $('qtext').textContent = d.text;
@@ -193,6 +256,24 @@ async function battle() {
   } catch (err) { walking = false; failed(err, battle); }
 }
 
+// salah: pemain pilih hukuman. Nilai tetap dihitung dari benar/salah, hanya nyawa atau skor yang turun.
+function choosePenalty(title) {
+  return new Promise(resolve => {
+    const v = $('verdict');
+    v.textContent = `${title} Pilih hukuman: `;
+    for (const [mode, label] of [['nyawa', '♥ Kurangi nyawa'], ['skor', '★ Kurangi skor (-100)']]) {
+      const b = el('button', label);
+      b.type = 'button'; b.className = 'penalty';
+      b.onclick = async () => {
+        v.querySelectorAll('button').forEach(x => x.disabled = true);
+        try { const { me: m } = await api('penalty', { token, mode }); hud(m); v.textContent = ''; resolve(m); }
+        catch (err) { v.querySelectorAll('button').forEach(x => x.disabled = false); if (err.status === 409) { const d = await api('next', { token }); resolve(d.me); } }
+      };
+      v.append(b);
+    }
+  });
+}
+
 async function send(choice) {
   clearInterval(ticker);
   const buttons = [...$('options').children];
@@ -202,13 +283,18 @@ async function send(choice) {
     hud(r.me);
     buttons[choice]?.classList.add(r.correct ? 'good' : 'bad');
     $('stage').classList.add(r.correct ? 'attack' : 'hurt');
-    $('verdict').textContent = r.correct ? `Benar. Monster kena serang, +${r.gain}`
-      : r.timeout ? 'Waktu habis. Nyawa berkurang' : 'Salah. Nyawa berkurang';
-    const boss = $('foe').classList.contains('boss');
-    if (r.correct) $('foehp').value = boss ? r.me.bossSize - r.me.bossHits : 0;
-    beaten.push(target);
-    // pertarungan bos berlanjut tanpa kembali ke peta
-    setTimeout(() => boss && !r.me.done ? battle() : explore(r.me), 1400);
+    let after = r.me;
+    if (r.correct) $('verdict').textContent = `Benar. Monster kena serang, +${r.gain}`;
+    else after = await choosePenalty(r.timeout ? 'Waktu habis.' : 'Salah, monster menyerang.');
+    const boss = fightKind === 'boss', mini = isMini(fightKind);
+    // naga (semua soalnya) berlanjut tanpa kembali ke peta
+    const again = !after.done && (boss || mini && fightDone + 1 < miniSoal(me.total));
+    if (r.correct) {
+      if (mini) miniHits++;
+      $('foehp').value = boss ? r.me.bossSize - r.me.bossHits : mini ? miniSoal(me.total) - miniHits : 0;
+    }
+    if (!again) beaten.push(target);
+    setTimeout(() => again ? battle() : explore(after), r.correct ? 1400 : 600);
   } catch (err) {
     if (err.status === 409) return enter();
     failed(err, () => send(choice));
@@ -220,7 +306,7 @@ async function finish(me) {
   show('end');
   $('endtitle').focus();
   $('endtitle').textContent = me.lives <= 0 ? 'Game over' : me.answered < me.total ? 'Room ditutup'
-    : me.bossHits >= me.bossSize ? 'Naga api dikalahkan' : 'Naga api masih berdiri';
+    : me.bossHits >= me.bossSize ? `${NAGA} dikalahkan` : `${NAGA} masih berdiri`;
   $('endinfo').textContent = `Nilai ${me.grade}. Benar ${me.right} dari ${me.total}, skor ${me.score}.`;
   const refresh = async () => {
     try {

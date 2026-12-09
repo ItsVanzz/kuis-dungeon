@@ -52,7 +52,7 @@ async function refresh() {
       const fig = document.createElement('div'); fig.className = 'fig'; fig.innerHTML = hero(r.avatar);  // avatar sudah disaring server
       const text = (cls, t) => Object.assign(document.createElement('div'), { className: cls, textContent: t });
       const block = document.createElement('div'); block.className = 'block'; block.innerHTML = wreath(n);
-      li.append(fig, text('nm', r.name), text('sc', `${r.score} poin · nilai ${r.grade}`), block);
+      li.append(fig, text('nm', r.name), text(r.score < 0 ? 'sc neg' : 'sc', `${r.score} poin · nilai ${r.grade}`), block);
       return li;
     }));
   } catch (err) { $('error').textContent = err.message === 'Failed to fetch' ? 'Koneksi terputus, mencoba lagi.' : err.message; }

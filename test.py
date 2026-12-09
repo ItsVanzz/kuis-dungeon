@@ -43,8 +43,10 @@ for n in range(1, 4):  # tiga kali salah = gugur
     assert "answer" not in json.dumps(s["options"]) and len(s["options"]) == 2
     wrong = next(i for i, o in enumerate(s["options"]) if o["text"] == "1")
     r = call("/api/answer", {"token": tok, "number": n, "choice": wrong})
-    assert not r["correct"] and r["me"]["lives"] == 3 - n
+    assert not r["correct"] and r["pending"] and r["me"]["lives"] == 3 - (n - 1)  # hukuman belum dipilih
     call("/api/answer", {"token": tok, "number": n, "choice": wrong}, expect=409)
+    assert call("/api/penalty", {"token": tok, "mode": "nyawa"})["me"]["lives"] == 3 - n
+    call("/api/penalty", {"token": tok, "mode": "nyawa"}, expect=409)  # sudah dipilih
 assert call("/api/next", {"token": tok})["done"]
 call("/api/avatar", {"token": tok, "avatar": {"top": 3}}, expect=409)  # sudah menjawab
 tok2 = call("/api/join", {"code": code, "name": "Sari"})["token"]
@@ -64,6 +66,20 @@ assert call("/api/board", {"token": tok2})["rows"][0]["name"] == "Sari"
 room = adm("room", {"code": code, "origin": "https://contoh.test"})
 assert room["qr"].startswith("<svg") and len(room["rows"]) == 2
 assert "'=Andi" in adm("csv", {"code": code})["csv"]
+# salah + pilih hukuman skor: skor turun 100 (min 0), nyawa tetap, nilai tetap dihitung salah
+before = call("/api/board", {"token": tok2})["rows"][0]["score"]
+s = call("/api/next", {"token": tok2})
+wrong = next(i for i, o in enumerate(s["options"]) if o["text"] == "1")
+call("/api/answer", {"token": tok2, "number": 2, "choice": wrong})
+me = call("/api/penalty", {"token": tok2, "mode": "skor"})["me"]
+assert me["score"] == before - 100 and me["lives"] == 3 and me["right"] == 1 and me["answered"] == 2
+# skor 0 lalu salah + hukuman skor: skor jadi minus, nyawa tetap
+tok3 = call("/api/join", {"code": code, "name": "Minus"})["token"]
+s = call("/api/next", {"token": tok3})
+wrong = next(i for i, o in enumerate(s["options"]) if o["text"] == "1")
+call("/api/answer", {"token": tok3, "number": 1, "choice": wrong})
+me = call("/api/penalty", {"token": tok3, "mode": "skor"})["me"]
+assert me["score"] == -100 and me["lives"] == 3 and me["right"] == 0
 # waktu habis dihitung salah
 server.DB["rooms"][code]["players"][tok2]["current"] = None
 call("/api/next", {"token": tok2})
@@ -102,7 +118,7 @@ assert len(got) == 2 and got[1]["text"] == "Soal otomatis", got
 import pathlib, re
 src = pathlib.Path(server.ROOT / "static/play.js").read_text()
 maps = re.findall(r"^  \[('.{7}'(?:, '.{7}'){6})\],$", src, re.M)
-assert len(maps) == 3
+assert len(maps) == 6
 for block in maps:
     grid = "".join(re.findall(r"'(.{7})'", block))
     seen, todo = set(), [max(0, grid.find("S"))]
@@ -112,7 +128,7 @@ for block in maps:
             continue
         seen.add(i)
         todo += [n for n in (i - 7, i + 7, i - 1 if i % 7 else -1, i + 1 if i % 7 < 6 else -1) if 0 <= n < 49]
-    assert all(grid.index(c) in seen for c in "123"), grid
+    assert all(grid.index(c) in seen for c in "123456"), grid
 call("/api/admin/pdf", {"data": "aGFsbG8="}, "rahasia", expect=400)  # bukan PDF
 for page in ("/hasil", "/dashboard", "/admin", "/"):
     with urllib.request.urlopen(BASE + page) as r:

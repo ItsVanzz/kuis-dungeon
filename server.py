@@ -27,6 +27,7 @@ DB_FILE = DATA / "db.json"
 PASSWORD = os.environ.get("ADMIN_PASSWORD") or secrets.token_urlsafe(8)
 LIVES = 3
 BOSS = 3  # soal terakhir melawan bos
+PENALTY_SCORE = 100  # pengurang skor kalau pemain memilih hukuman skor
 AVATAR_KEYS = ("skin", "hair", "color", "eyes", "top", "topColor", "pants", "pantsColor", "shoes",
                "head", "face", "bag", "weapon")
 GRACE = 2  # detik toleransi jaringan
@@ -121,10 +122,21 @@ def grade(room, p, choice):
     ok = original == q["answer"]
     gain = 100 + round(50 * max(0, 1 - elapsed / q["seconds"])) if ok else 0
     p["score"] += gain
-    p["lives"] -= 0 if ok else 1
     p["answers"].append({"q": cur["q"], "choice": original, "ok": ok})
+    p["pending"] = not ok  # salah: pemain memilih hukuman lewat /api/penalty
     p["current"] = None
-    return {"correct": ok, "gain": gain, "timeout": original is None}
+    return {"correct": ok, "gain": gain, "timeout": original is None, "pending": not ok}
+
+
+def settle(p, mode="nyawa"):
+    """Terapkan hukuman soal salah. Nilai (benar/salah) tidak berubah, hanya nyawa atau skor."""
+    if not p.get("pending"):
+        return
+    p["pending"] = False
+    if mode == "skor":
+        p["score"] = p["score"] - PENALTY_SCORE
+    else:
+        p["lives"] -= 1
 
 
 def clean_avatar(raw):
@@ -166,9 +178,11 @@ def join(body):
 
 def next_question(body):
     _, room, p = find_player(str(body.get("token", "")))
+    settle(p)  # pemain lompat tanpa memilih: nyawa berkurang
     cur = p["current"]
     if cur and time.time() - cur["start"] > room["questions"][cur["q"]]["seconds"] + GRACE:
         grade(room, p, None)
+        settle(p)
         save_db()
     if done(room, p):
         return {"done": True, "me": public_player(room, p)}
@@ -187,6 +201,15 @@ def next_question(body):
             "text": q["text"], "image": q["image"], "seconds": q["seconds"],
             "left": max(0, q["seconds"] - (time.time() - cur["start"])),
             "options": [{"text": q["options"][i], "image": q["optionImages"][i]} for i in cur["opts"]]}
+
+
+def penalty(body):
+    _, room, p = find_player(str(body.get("token", "")))
+    if not p.get("pending"):
+        raise Bad("Tidak ada hukuman yang menunggu", 409)
+    settle(p, "skor" if body.get("mode") == "skor" else "nyawa")
+    save_db()
+    return {"me": public_player(room, p)}
 
 
 def answer(body):
@@ -367,7 +390,7 @@ class Handler(BaseHTTPRequestHandler):
                     with LOCK:
                         result = admin(action, body)
             else:
-                fn = {"/api/join": join, "/api/avatar": set_avatar, "/api/next": next_question, "/api/answer": answer, "/api/board": board, "/api/cek": cek_room, "/api/dashboard": dashboard}.get(path)
+                fn = {"/api/join": join, "/api/avatar": set_avatar, "/api/next": next_question, "/api/answer": answer, "/api/penalty": penalty, "/api/board": board, "/api/cek": cek_room, "/api/dashboard": dashboard}.get(path)
                 if not fn:
                     raise Bad("Tidak ditemukan", 404)
                 with LOCK:

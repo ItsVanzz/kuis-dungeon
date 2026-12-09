@@ -19,7 +19,7 @@ const LABELS = { skin:'Warna kulit', hair:'Rambut', color:'Warna rambut', eyes:'
   pants:'Celana', pantsColor:'Warna celana', shoes:'Alas kaki', head:'Penutup kepala', face:'Wajah', bag:'Tas', weapon:'Senjata' };
 
 // awalan nama file menentukan subfolder di asset/
-const FOLDER = { kaki:'karakter/tubuh', kepala:'karakter/tubuh', kedip:'karakter/tubuh', tangan:'karakter/tubuh', mata:'karakter/mata', rambut:'karakter/rambut', rambutbelakang:'karakter/rambut', baju:'karakter/baju', celana:'karakter/celana', sepatu:'karakter/sepatu', topi:'karakter/topi', helm:'karakter/topi', tudung:'karakter/topi', tudungbelakang:'karakter/topi', wajah:'karakter/wajah', ranselbelakang:'karakter/tas', ranseldepan:'karakter/tas', selempang:'karakter/tas', senjata:'karakter/senjata', goblin:'monster/goblin', naga:'monster/naga' };
+const FOLDER = { kaki:'karakter/tubuh', kepala:'karakter/tubuh', kedip:'karakter/tubuh', tangan:'karakter/tubuh', mata:'karakter/mata', rambut:'karakter/rambut', rambutbelakang:'karakter/rambut', baju:'karakter/baju', celana:'karakter/celana', sepatu:'karakter/sepatu', topi:'karakter/topi', helm:'karakter/topi', tudung:'karakter/topi', tudungbelakang:'karakter/topi', wajah:'karakter/wajah', ranselbelakang:'karakter/tas', ranseldepan:'karakter/tas', selempang:'karakter/tas', senjata:'karakter/senjata', goblin:'monster/goblin', naga:'monster/naga', petarung:'monster/bos-kecil', ksatria:'monster/bos-kecil', penyihir:'monster/bos-kecil', dukun:'monster/bos-kecil' };
 
 // [nama file, kelas animasi]
 const rig = (kind, label, layers) => `<span class="rig ${kind}" role="img" aria-label="${label}">`
@@ -53,7 +53,13 @@ function hero(a = {}, head = false) {
   ]);
 }
 
+// bos kecil: satu per lantai, bergilir menurut nomor lantai
+const MINI = [['petarung', 'Crimson Blademaster'], ['ksatria', 'Doomhorn Knight'], ['penyihir', 'Hexsmoke Witch'], ['dukun', 'Skullcaller Shaman']];
+const GOBLIN = ['Goblin Skullcrusher', 'Goblin Sharpshooter', 'Goblin Ironwall'], NAGA = 'Inferno Dragon';
+const foeName = k => k === 'boss' ? NAGA : typeof k === 'string' ? MINI[k.slice(1)][1] : GOBLIN[k];
+
 function monster(i) {
-  if (i === 'boss') return rig('naga', 'Naga api', [['naga-sayapbelakang', 'kepak'], ['naga-tubuh', 'napas'], ['naga-sayapdepan', 'kepak'], ['naga-api', 'sembur napas']]);
-  return rig('goblin', 'Goblin', [['goblin-' + (i % 3), 'ancang']]);
+  if (typeof i === 'string' && i[0] === 'm') { const [n, label] = MINI[i.slice(1)]; return rig('mini', label, [[n, 'ancang']]); }
+  if (i === 'boss') return rig('naga', NAGA, [['naga-sayapbelakang', 'kepak'], ['naga-tubuh', 'napas'], ['naga-sayapdepan', 'kepak'], ['naga-api', 'sembur napas']]);
+  return rig('goblin', GOBLIN[i % 3], [['goblin-' + (i % 3), 'ancang']]);
 }

@@ -30,7 +30,7 @@ async function refresh() {
       bar.setAttribute('aria-label', `Progres ${r.name}`);
       line.className = 'line';
       line.append(text('no', i + 1), fig, who, text('hp', '♥'.repeat(Math.max(0, r.lives)) + '♡'.repeat(3 - Math.max(0, r.lives))),
-        bar, text('sc', `${r.score}`), text('gr', `nilai ${r.grade}`));
+        bar, text(r.score < 0 ? 'sc neg' : 'sc', `${r.score}`), text('gr', `nilai ${r.grade}`));
       li.append(line);
       const log = detail[r.name];
       if (log) {
